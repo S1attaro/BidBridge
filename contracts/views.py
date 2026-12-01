@@ -1,10 +1,13 @@
 from datetime import timezone as dt_timezone
 
+from django.core.cache import cache
 from django.db.models import Count
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, ListView
+
+from core.limits import visitor_ip
 
 from . import codes, geo
 from .filters import WHEN, WHEN_KEYS, ContractFilterForm, filter_contracts, open_contracts, when_q
@@ -154,7 +157,10 @@ def bid_click(request, notice_id):
     """Count a click on "Bid on SAM.gov". Sent in the background, so it never slows the user down."""
     contract = get_object_or_404(Contract, notice_id=notice_id)
     page = (request.POST.get("page") or "")[:30]
-    BidClick.objects.create(contract=contract, user=request.user if request.user.is_authenticated else None, page=page)
+    # Count each visitor once per job per day, so the dashboard numbers can't be pumped up.
+    if cache.add(f"bid-click-{visitor_ip(request)}-{contract.pk}", 1, 24 * 60 * 60):
+        user = request.user if request.user.is_authenticated else None
+        BidClick.objects.create(contract=contract, user=user, page=page)
     return HttpResponse(status=204)
 
 

@@ -74,7 +74,15 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "bidbridge.wsgi.application"
 
-CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+# A database cache, so the rate limits in core/limits.py are shared by every gunicorn worker.
+# The table is made by core's first migration.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "bidbridge_cache",
+        "OPTIONS": {"MAX_ENTRIES": 20000},
+    }
+}
 
 DATABASES = {
     "default": {

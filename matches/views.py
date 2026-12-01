@@ -7,6 +7,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from contracts.views import add_personal_facts
+from core.limits import limit
 
 from .forms import ProfileForm
 from .matching import refresh_matches
@@ -33,6 +34,7 @@ def top_matches(profile, count):
 
 
 @login_required
+@limit("profile", 20, 60 * 60, per_user=True)
 def edit_profile(request):
     profile = get_profile(request.user)
     initial = {} if profile else {"alert_email": request.user.email}
@@ -61,6 +63,7 @@ def my_matches(request):
 
 @login_required
 @require_POST
+@limit("refresh", 10, 60 * 60, per_user=True)
 def refresh(request):
     profile = get_profile(request.user)
     if profile:

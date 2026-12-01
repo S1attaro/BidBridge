@@ -19,6 +19,7 @@ from django.utils import timezone
 from contracts import codes
 from contracts.filters import filter_contracts, midnight
 from contracts.models import BidClick
+from core.limits import limit
 
 TOP = 10
 CLICK_DAYS = 30
@@ -100,6 +101,7 @@ def safe_cell(value):
     return "'" + text if text[:1] in ("=", "+", "-", "@") else text
 
 
+@limit("csv", 20, 60 * 60, methods=("GET",))
 def jobs_csv(request):
     params = picked_filters(request)
     response = HttpResponse(content_type="text/csv")

@@ -7,6 +7,8 @@ GET /api/contracts/<notice_id>/
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 
+from core.limits import limit
+
 from .filters import filter_contracts
 from .models import Contract
 
@@ -36,6 +38,7 @@ def contract_json(c, full=False):
     return data
 
 
+@limit("api", 60, 60, methods=("GET",), as_json=True)
 def contract_list(request):
     try:
         limit = min(max(int(request.GET.get("limit", 20)), 1), MAX_LIMIT)
@@ -48,6 +51,7 @@ def contract_list(request):
     return JsonResponse({"count": total, "limit": limit, "offset": offset, "results": results})
 
 
+@limit("api", 60, 60, methods=("GET",), as_json=True)
 def contract_detail(request, notice_id):
     contract = get_object_or_404(Contract, notice_id=notice_id)
     return JsonResponse(contract_json(contract, full=True))

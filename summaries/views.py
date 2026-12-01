@@ -1,28 +1,22 @@
-from django.core.cache import cache
 from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from contracts.models import Contract
+from core.limits import used_up, visitor_ip
 
 from .ai import summarize
 
+# AI summaries per visitor per hour, and for the whole site per day (so many visitors together
+# can't use up the Groq key). Past either limit, visitors get the simple summary instead.
 HOURLY_LIMIT = 20
-
-
-def visitor_ip(request):
-    """On the server, nginx passes the visitor's address in X-Real-IP (it always overwrites the header,
-    so visitors can't fake it). Without it, every visitor would look like 127.0.0.1 and share one limit."""
-    return request.META.get("HTTP_X_REAL_IP") or request.META.get("REMOTE_ADDR", "unknown")
+DAILY_SITE_LIMIT = 500
 
 
 def over_limit(request):
-    """Simple limit so one visitor can't use up the AI calls."""
-    key = f"summary-uses-{visitor_ip(request)}"
-    uses = cache.get(key, 0)
-    if uses >= HOURLY_LIMIT:
+    if used_up(f"summary-uses-{visitor_ip(request)}", HOURLY_LIMIT, 60 * 60):
         return True
-    cache.set(key, uses + 1, 60 * 60)
-    return False
+    return used_up(f"summary-uses-site-{timezone.localdate()}", DAILY_SITE_LIMIT, 24 * 60 * 60)
 
 
 @require_POST

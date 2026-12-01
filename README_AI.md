@@ -47,7 +47,8 @@ Replacement, Building 12. Only small businesses can bid." The page labels it as 
 
 ### Limits and logging
 
-- 20 AI summaries per hour per visitor. After that, visitors get the simple summary.
+- 20 AI summaries per hour per visitor, and 500 a day for the whole site. After that, visitors get the
+  simple summary.
 - The `summarize` command waits 3 seconds between calls. When Groq is busy, it waits 30 seconds and retries once.
 - Every call is saved in `AIRequestLog`: feature, model, tokens in and out, speed in ms, and any error.
 - Each summary stores a Flesch-Kincaid reading grade.
@@ -291,8 +292,9 @@ One server (2 vCPUs, 4 GB), SQLite, 2 gunicorn workers behind nginx, and 3 user 
 
 1. **PostgreSQL instead of SQLite** (Azure Database for PostgreSQL). SQLite lets only one write happen at a
    time. Django only needs a settings change. Postgres also has automatic daily backups.
-2. **Redis for the cache** (Azure Cache for Redis). The AI limit (20 an hour) is kept in each worker's
-   memory, so with 2 workers a visitor really gets 40. Redis shares one count across all workers.
+2. **Redis for the cache** (Azure Cache for Redis). The rate limits are counted in a database table now,
+   so all workers share them, but that adds a database write on each login, API call, and AI summary.
+   Redis does the same job in memory.
 3. **More web workers.** A bigger server first, then 2 or more servers behind a load balancer. This only
    works after steps 1 and 2, since every server has to share the same data.
 4. **A separate worker server for the morning jobs.** The refresh, MiniLM, and alerts move off the web
@@ -322,8 +324,20 @@ One server (2 vCPUs, 4 GB), SQLite, 2 gunicorn workers behind nginx, and 3 user 
 - **The AI is boxed in.** Emails and phone numbers are removed before a posting goes to Groq. The model can
   only return text, and every number it returns is checked against the posting. Due dates and places never
   come from the model.
-- **Limits that can't be faked.** The AI limit (20 an hour per visitor) uses the IP that nginx sets, which
-  visitors can't change.
+- **Rate limits** (`core/limits.py`), counted per visitor IP. nginx sets the IP and visitors can't fake it.
+  The counts are kept in a database table, so both gunicorn workers share them.
+
+  | What | Limit | After the limit |
+  |---|---|---|
+  | Log in (site and admin) | 10 tries per 15 minutes | "Too many tries" page (HTTP 429) |
+  | Sign up | 5 per hour | "Too many tries" page |
+  | AI summaries | 20 per hour per visitor, 500 per day for the whole site | Simple summary, no AI call |
+  | JSON API | 60 per minute | JSON error (HTTP 429) |
+  | CSV download | 20 per hour | "Too many tries" page |
+  | Save profile / refresh matches | 20 / 10 per hour per user | "Too many tries" page |
+  | "Bid on SAM.gov" clicks | Counted once per visitor per job per day | Not counted again |
+
+  Opening a page or form is never counted, only sending it. 10 tests check these limits.
 - **CSV download** puts a `'` in front of cells that start with `= + - @`, so spreadsheets won't run them as
   formulas.
 - **"Stop these emails"** asks before turning alerts off, so email link scanners can't do it by accident.
@@ -331,9 +345,9 @@ One server (2 vCPUs, 4 GB), SQLite, 2 gunicorn workers behind nginx, and 3 user 
 
 ### Still open
 
-- **No limit on login tries.** Someone could guess passwords. Fix: `django-axes` or an nginx limit on
-  `/accounts/login/`.
 - **SSH (port 22) is open to every IP.** Fix: only allow my IP in the Azure network settings.
 - **HSTS is set to 1 hour.** Raise it to 1 year once HTTPS has run with no problems.
 - **No automatic database backup.** I download it by hand for now. PostgreSQL would fix this (section 5).
 - **Password reset doesn't work yet,** since the server can't send email.
+- **Normal page views aren't limited.** A flood of page loads could still slow the site. Fix: an nginx
+  request limit, or a CDN with a firewall in front of the server.

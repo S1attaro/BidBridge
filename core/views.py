@@ -3,7 +3,10 @@ from django.contrib.auth import login
 from django.shortcuts import redirect, render
 
 from .forms import SignupForm
+from .limits import limit
 
+
+@limit("signup", 5, 60 * 60)
 def signup(request):
     if request.user.is_authenticated:
         return redirect("core:home")
