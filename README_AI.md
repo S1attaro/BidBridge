@@ -315,7 +315,10 @@ One server (2 vCPUs, 4 GB), SQLite, 2 gunicorn workers behind nginx, and 3 user 
 - **Secrets** (secret key, SAM.gov and Groq keys) live in `.env` on the server, readable only by its owner
   (`chmod 600`). They're not in the public repo and were never pasted in a chat.
 - **`DEBUG` is off,** so error pages don't show code or settings.
-- **Only nginx is public.** gunicorn listens on 127.0.0.1. Login to the server is by SSH key only.
+- **Only nginx is public.** gunicorn listens on 127.0.0.1.
+- **SSH by key only.** Password login is off (checked with `sshd -T`). Port 22 stays open to every IP so I
+  can log in from class or home, so **fail2ban** blocks an IP for 1 hour after 5 failed logins in 10
+  minutes. On Dec 1, bots had already tried 74 fake usernames, and every one failed.
 - **Passwords** go through Django's 4 checks (length, common passwords, all numbers, too close to the
   username) and are stored hashed.
 - **Users only see their own data.** Saved jobs and profiles are filtered by the logged-in user, and tests
@@ -345,7 +348,6 @@ One server (2 vCPUs, 4 GB), SQLite, 2 gunicorn workers behind nginx, and 3 user 
 
 ### Still open
 
-- **SSH (port 22) is open to every IP.** Fix: only allow my IP in the Azure network settings.
 - **HSTS is set to 1 hour.** Raise it to 1 year once HTTPS has run with no problems.
 - **No automatic database backup.** I download it by hand for now. PostgreSQL would fix this (section 5).
 - **Password reset doesn't work yet,** since the server can't send email.

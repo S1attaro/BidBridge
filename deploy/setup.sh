@@ -19,7 +19,7 @@ cd "$APP"
 echo "== 1. System packages"
 sudo apt-get update
 sudo DEBIAN_FRONTEND=noninteractive apt-get -y upgrade
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y python3-venv python3-pip nginx certbot python3-certbot-nginx sqlite3 git
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y python3-venv python3-pip nginx certbot python3-certbot-nginx sqlite3 git fail2ban
 # Cron times (the 8 AM refresh) use this time zone.
 sudo timedatectl set-timezone America/Chicago
 
@@ -82,7 +82,13 @@ chmod o+x "$HOME" "$APP"
 sudo nginx -t
 sudo systemctl reload nginx
 
-echo "== 6. Daily refresh at 8:00 AM Central"
+echo "== 6. fail2ban: block an IP for 1 hour after 5 failed SSH logins in 10 minutes"
+# Ubuntu 24.04 names the service ssh.service, but fail2ban looks for sshd.service by default.
+printf '[sshd]\nenabled = true\nbackend = systemd\njournalmatch = _SYSTEMD_UNIT=ssh.service\nmaxretry = 5\nfindtime = 10m\nbantime = 1h\n' \
+  | sudo tee /etc/fail2ban/jail.d/bidbridge.local > /dev/null
+sudo systemctl restart fail2ban
+
+echo "== 7. Daily refresh at 8:00 AM Central"
 ( crontab -l 2>/dev/null | grep -v refresh_jobs ; \
   echo "0 8 * * * cd $APP && .venv/bin/python manage.py refresh_jobs >> $HOME/refresh.log 2>&1" ) | crontab -
 
