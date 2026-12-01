@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static humanize %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="wrap page">
+  <div class="page-head">
+    <div>
+      <h1>Open jobs at a glance</h1>
+      <p>Where the work is, and how often people click "Bid on SAM.gov".</p>
+    </div>
+    <a class="btn" href="{{ csv_url }}" download>Download CSV</a>
+  </div>
+
+  <form class="dash-filters" method="get">
+    <label class="sr-only" for="d-trade">Type of work</label>
+    <select class="select" id="d-trade" name="trade" onchange="this.form.submit()">
+      <option value="">Any work</option>
+      {% for key, name in trade_choices %}<option value="{{ key }}"{% if params.trade == key %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+    <label class="sr-only" for="d-state">State</label>
+    <select class="select" id="d-state" name="state" onchange="this.form.submit()">
+      <option value="">All states</option>
+      {% for code, name in state_choices %}<option value="{{ code }}"{% if params.state == code %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+    <noscript><button class="btn">Update</button></noscript>
+    {% if params %}<a class="small" href="{% url 'dashboard:home' %}">Clear</a>{% endif %}
+  </form>
+
+  <div class="stats">
+    <div class="stat"><span>Open jobs</span><b>{{ open_count|intcomma }}</b></div>
+    <div class="stat"><span>Closing this week</span><b>{{ this_week|intcomma }}</b></div>
+    <div class="stat"><span>For small businesses</span><b>{{ small_biz|intcomma }}</b></div>
+    <div class="stat"><span>Bid clicks this week</span><b>{{ clicks_week|intcomma }}</b><small>All jobs</small></div>
+  </div>
+
+  <div class="charts">
+    {% for c in charts %}
+    <section class="chart-card" aria-labelledby="t-{{ c.id }}">
+      <h2 id="t-{{ c.id }}">{{ c.title }}</h2>
+      {% if c.id == "clicks" %}<p class="muted small chart-note">{{ clicks_total|intcomma }} click{{ clicks_total|pluralize }} in all. Counts every job, not just the ones picked above.</p>{% endif %}
+      {% if c.note %}<p class="muted small chart-note">{{ c.note }}</p>{% endif %}
+      {% if c.rows and c.kind == "bar" or c.id == "clicks" %}
+        <div class="chart-box {{ c.kind }}" style="--rows: {{ c.rows|length }}"><canvas id="c-{{ c.id }}" role="img" aria-label="{{ c.title }}. The table below has the numbers."></canvas></div>
+      {% else %}
+        <p class="muted">No open jobs match.</p>
+      {% endif %}
+      <details class="chart-table">
+        <summary>Show as a table</summary>
+        <table>
+          <thead><tr><th>{% if c.id == "clicks" %}Day{% elif c.id == "trades" %}Type of work{% elif c.id == "states" %}State{% else %}Agency{% endif %}</th><th>{% if c.id == "clicks" %}Clicks{% else %}Open jobs{% endif %}</th></tr></thead>
+          <tbody>{% for label, n in c.rows %}<tr><td>{{ label }}</td><td>{{ n|intcomma }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </details>
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{{ chart_data|json_script:"chart-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}?v=2"></script>
+{% endblock %}

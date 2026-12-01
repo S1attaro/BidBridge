@@ -10,4 +10,5 @@ urlpatterns = [
     path("summary/", include("summaries.urls")),
     path("matches/", include("matches.urls")),
     path("saved/", include("saved.urls")),
+    path("dashboard/", include("dashboard.urls")),
 ]

@@ -30,7 +30,7 @@ INFO 490, Project 2. Connor Slattery (cslat@illinois.edu).
 | Distance from your business, and "You can bid" from your profile | Working |
 | Count of "Bid on SAM.gov" clicks | Working |
 | Embedding matching (MiniLM) | Next |
-| Dashboard and CSV download | Next |
+| Dashboard (`/dashboard/`): open jobs by trade, state, and agency, bid clicks per day, and a CSV download | Working |
 
 ## Setup (Windows)
 
@@ -177,7 +177,7 @@ GET /api/contracts/<notice_id>/
 python manage.py test
 ```
 
-151 tests. Outside services (SAM.gov, Groq) are faked, so no keys are needed.
+160 tests. Outside services (SAM.gov, Groq) are faked, so no keys are needed.
 
 ## More docs
 

@@ -55,7 +55,10 @@ Short titles come from `contracts/cleanup.py`, which is rule based.
   - Uses a simple summary if the AI fails.
   - Limit of 20 per hour per visitor. Every call is logged in `AIRequestLog`.
 - **Matching:** hard filters first (state, can bid, still open). Then TF-IDF similarity plus bonuses, with a one-sentence reason per match.
-- **Planned:** embedding matching (MiniLM, computed on a local PC), and a dashboard with CSV download and a bid-click chart.
+- **Dashboard** (`/dashboard/`): 4 numbers at the top, bar charts by trade, state, and agency, and bid clicks per day. The trade and state menus filter the numbers, the charts, and the CSV.
+  - Jobs with no trade or no place get a note instead of a bar, since they would hide the rest.
+  - The CSV puts a `'` in front of any cell that starts with `=`, `+`, `-`, or `@`, so a spreadsheet can't run it as a formula.
+- **Planned:** embedding matching (MiniLM, computed on a local PC).
 - **Backup AI:** NCSA Lumen works with the same code. Set `AI_BASE_URL=https://lumen.ncsa.illinois.edu/v1` plus a Lumen key and model.
 
 ## Settings (`.env`, see `.env.example`)

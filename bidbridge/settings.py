@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "summaries",
     "matches",
     "saved",
+    "dashboard",
 ]
 
 MIDDLEWARE = [
