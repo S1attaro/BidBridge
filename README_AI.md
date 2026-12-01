@@ -1,6 +1,7 @@
 # BidBridge AI
 
-How the AI parts of BidBridge work, and how well they do (section 3).
+How the AI parts of BidBridge work, how well they do (section 3), what they cost (section 4), how the site
+would grow to 10,000 users (section 5), and security (section 6).
 
 ## Overview
 
@@ -223,6 +224,116 @@ What this shows:
   summaries. After adding a 3-second wait between calls and one retry after 30 seconds, the 19 jobs were
   redone as AI summaries.
 
-## 4. Cost (to do)
+## 4. Cost
 
-Groq compared with running a model on a local GPU, using the token counts in `AIRequestLog`.
+### What it costs today
+
+| Part | Cost |
+|---|---|
+| Azure server (Standard_B2als_v2: 2 vCPUs, 4 GB) | $27.45 a month, about $35 with the disk and IP. Paid from the $100 Azure for Students credit. |
+| AI summaries on Groq | $0 on the free plan. The paid price is $0.075 per million tokens in and $0.30 per million out. |
+| MiniLM | $0. It runs on the server's CPU during the 8 AM refresh. |
+| SAM.gov data | $0 |
+
+### Groq cost per summary
+
+An average summary uses 747 tokens in and 177 out (36 calls in `AIRequestLog`).
+
+- 747 x $0.075 / 1,000,000 = $0.000056
+- 177 x $0.30 / 1,000,000 = $0.000053
+- **Total: about $0.00011 per summary, or 11 cents per 1,000.**
+
+Each job is summarized once and saved. About 200 to 300 new jobs are posted each weekday, so about 5,000
+a month. Summarizing every one would cost about **$0.55 a month**. Summarizing all 2,271 open jobs today
+would cost about $0.25.
+
+### Running the model on a local GPU instead
+
+gpt-oss-20b is an open model, so it can run on our own GPU with 16 GB of memory.
+
+| Option | Cost | Time per summary |
+|---|---|---|
+| **Groq (now)** | $0 on the free plan, about $0.55 a month if paid | **0.48 s** (measured) |
+| Buy an RTX 5060 Ti 16 GB for my PC | About $700 to $780 at stores now (list price $429), plus power | About 1.5 to 3 s (estimate) |
+| Azure GPU server (NC4as_T4_v3, one 16 GB T4), always on | $0.526 an hour, $384 a month | Slower than Groq (estimate) |
+| Same GPU server, on 1 hour a day for the morning batch | About $16 a month | Same |
+
+The time estimate: a 16 GB RTX 4080 runs gpt-oss-20b at about 140 tokens a second, so 177 tokens takes about
+1.3 s, plus time to read the prompt. Groq runs it at about 1,000 tokens a second.
+
+**Break even:**
+
+- The always-on GPU server costs as much as about 3.5 million Groq summaries a month ($384 / $0.00011).
+- The $700 card costs as much as about 6 million Groq summaries. At 5,000 a month, that would take
+  over 100 years.
+
+**Decision: stay on Groq.** A local GPU only makes sense if postings can't leave our own servers, or if Groq
+shuts down. The code already works with any OpenAI-style service (`AI_BASE_URL`), so moving to a local
+server like Ollama or vLLM would mostly be a settings change.
+
+## 5. Plan for 10,000 users
+
+### Today
+
+One server (2 vCPUs, 4 GB), SQLite, 2 gunicorn workers behind nginx, and 3 user accounts.
+
+### What grows with users
+
+- **AI summaries don't.** Each job is summarized once and saved, so the cost grows with jobs, not users.
+  Groq would still be about $0.55 a month.
+- **SAM.gov calls don't.** The nightly file covers every job, no matter how many users there are.
+- **Matching does.** One profile takes 0.04 to 0.5 s of CPU. Matches are saved and only redone when the
+  user saves their profile or opens My matches after 12 hours.
+- **Job alerts do.** Every morning, matching runs once for each user with alerts on. For 10,000 users,
+  that's about 17 minutes of CPU (0.1 s each, a few states) to 1.4 hours (0.5 s each, all states).
+
+### Changes, in order
+
+1. **PostgreSQL instead of SQLite** (Azure Database for PostgreSQL). SQLite lets only one write happen at a
+   time. Django only needs a settings change. Postgres also has automatic daily backups.
+2. **Redis for the cache** (Azure Cache for Redis). The AI limit (20 an hour) is kept in each worker's
+   memory, so with 2 workers a visitor really gets 40. Redis shares one count across all workers.
+3. **More web workers.** A bigger server first, then 2 or more servers behind a load balancer. This only
+   works after steps 1 and 2, since every server has to share the same data.
+4. **A separate worker server for the morning jobs.** The refresh, MiniLM, and alerts move off the web
+   server, so the site stays fast while they run.
+5. **Faster alerts.** Fit TF-IDF on the job list once each morning instead of once per user, and reuse one
+   job list for users with the same trades and states.
+6. **Real email** through a sending service. 10,000 alert emails a day is too many for a Gmail account.
+7. **Groq paid plan.** The free plan already returned "too many requests" once (Nov 18). Summaries are made
+   once per job, so the bill stays small.
+8. **A CDN for static files** (CSS, JavaScript, fonts). nginx already tells browsers to keep them for 7 days.
+
+## 6. Security notes
+
+### Already in place
+
+- **HTTPS** with a Let's Encrypt certificate that renews by itself. HTTP redirects to HTTPS. HSTS is on.
+- **Cookies** for logins and forms are HTTPS-only. Every form has a CSRF token.
+- **Secrets** (secret key, SAM.gov and Groq keys) live in `.env` on the server, readable only by its owner
+  (`chmod 600`). They're not in the public repo and were never pasted in a chat.
+- **`DEBUG` is off,** so error pages don't show code or settings.
+- **Only nginx is public.** gunicorn listens on 127.0.0.1. Login to the server is by SSH key only.
+- **Passwords** go through Django's 4 checks (length, common passwords, all numbers, too close to the
+  username) and are stored hashed.
+- **Users only see their own data.** Saved jobs and profiles are filtered by the logged-in user, and tests
+  check that one user can't open another's saved job.
+- **No raw SQL.** All database access goes through Django, and templates escape what they show.
+- **The AI is boxed in.** Emails and phone numbers are removed before a posting goes to Groq. The model can
+  only return text, and every number it returns is checked against the posting. Due dates and places never
+  come from the model.
+- **Limits that can't be faked.** The AI limit (20 an hour per visitor) uses the IP that nginx sets, which
+  visitors can't change.
+- **CSV download** puts a `'` in front of cells that start with `= + - @`, so spreadsheets won't run them as
+  formulas.
+- **"Stop these emails"** asks before turning alerts off, so email link scanners can't do it by accident.
+- The page can't be shown inside another site's frame (clickjacking header).
+
+### Still open
+
+- **No limit on login tries.** Someone could guess passwords. Fix: `django-axes` or an nginx limit on
+  `/accounts/login/`.
+- **SSH (port 22) is open to every IP.** Fix: only allow my IP in the Azure network settings.
+- **HSTS is set to 1 hour.** Raise it to 1 year once HTTPS has run with no problems.
+- **No automatic database backup.** I download it by hand for now. PostgreSQL would fix this (section 5).
+- **Password reset doesn't work yet,** since the server can't send email.

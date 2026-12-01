@@ -97,9 +97,6 @@ For real emails, use a Gmail app password with `EMAIL_HOST=smtp.gmail.com`.
 
 - Final (Dec 8):
   - Done Dec 1: deploy to Azure, and the eval tables, failure cases, and before/after (`README_AI.md` section 3)
-  - Cost comparison (Groq vs local GPU)
-  - Plan for 10,000 users
-  - Security notes
-  - `README_AI.md`
-  - 3-minute video
+  - Done Dec 1: cost comparison, plan for 10,000 users, and security notes (`README_AI.md` sections 4 to 6)
+  - 3-minute video (done)
 - Poster: present Dec 11, 9:00 to 11:30, Illini Union Rooms ABC.
