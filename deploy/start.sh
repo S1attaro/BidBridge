@@ -1,0 +1,28 @@
+#!/bin/bash
+# Start or restart the site after setup, a code update, or a new database.
+#
+#   bash deploy/start.sh
+set -e
+cd "$HOME/bidbridge"
+
+if [ ! -f db.sqlite3 ]; then
+  echo "No db.sqlite3 yet. Copy it from your PC first."
+  exit 1
+fi
+if grep -q "^GROQ_API_KEY=$" .env; then
+  echo "Note: GROQ_API_KEY is empty, so summaries will be the basic kind."
+fi
+
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py collectstatic --noinput
+sudo systemctl restart bidbridge
+sleep 2
+sudo systemctl reload nginx
+
+HOST=$(grep "^SITE_URL=" .env | sed -e 's#SITE_URL=https://##')
+CODE=$(curl -s -o /dev/null -w "%{http_code}" -H "Host: $HOST" http://127.0.0.1/)
+if [ "$CODE" = "200" ]; then
+  echo "The site is up (HTTP 200)."
+else
+  echo "The site answered HTTP $CODE. See: sudo journalctl -u bidbridge -n 50"
+fi
