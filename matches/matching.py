@@ -1,7 +1,10 @@
 """Find the open contracts that fit a contractor's profile.
 
 1. Hard filters: open, in a state they work in, and a set-aside they can bid on.
-2. Text similarity between the profile and each contract (TF-IDF for now).
+2. Text similarity between the profile and each contract:
+   - MiniLM: cosine between the job's vector and each of the profile's trade vectors (the best one counts),
+     mixed with TF-IDF so the words in "Anything else you do?" still count.
+   - TF-IDF only, for jobs that don't have a vector yet.
 3. Small bonuses: same trade code, set-aside made for them, enough time to bid.
 4. A one-sentence reason built from the rules above.
 """
@@ -9,7 +12,7 @@
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from contracts import codes
+from contracts import codes, embeddings
 from contracts.filters import can_bid_q, open_contracts
 
 from .models import Match
@@ -21,6 +24,14 @@ TRADE_BONUS = 0.30
 SET_ASIDE_BONUS = 0.05
 TIME_BONUS = 0.05
 SIMILARITY_WEIGHT = 0.6
+
+# MiniLM part of the similarity. The rest is TF-IDF.
+MINILM_WEIGHT = 0.7
+# A job outside the profile's trade codes shows up if it shares words with the profile (TF-IDF),
+# or if MiniLM says it looks like one of the profile's trades. 0.40 was picked from the Dec 1 data:
+# lower let in jobs like "Elevator Repair" for roofers, higher dropped real ones like "HVAC upgrades".
+MIN_KEYWORD = 0.05
+MIN_MINILM = 0.40
 
 
 
@@ -59,11 +70,26 @@ def keyword_similarity(query, texts):
     return list(scores), shared
 
 
+def minilm_similarity(profile, contracts):
+    """(best cosine, closest trade key) for each job. (None, None) for a job with no vector."""
+    keys = [t for t in profile.trades if t in embeddings.load_trade_vectors()]
+    trades = embeddings.profile_vectors(profile)
+    found = []
+    for c in contracts:
+        vector = embeddings.from_bytes(c.vector) if trades is not None else None
+        if vector is None or len(vector) != trades.shape[1]:
+            found.append((None, None))
+            continue
+        scores = trades @ vector
+        found.append((float(scores.max()), keys[int(scores.argmax())]))
+    return found
+
+
 def trade_match(profile, contract):
     return any(contract.naics_code.startswith(c) for c in profile.naics_codes) if contract.naics_code else False
 
 
-def build_reason(profile, contract, same_trade, shared_words):
+def build_reason(profile, contract, same_trade, shared_words, looks_like=None):
     trade = (contract.trade_name or "").lower()
     state = codes.STATE_NAMES.get(contract.place_state, contract.place_state)
     where = contract.place if contract.place_city else state
@@ -71,6 +97,8 @@ def build_reason(profile, contract, same_trade, shared_words):
         sentence = f"Your kind of work in {where}."
     elif shared_words:
         sentence = f"Needs {' and '.join(shared_words)}, in {where}."
+    elif looks_like:
+        sentence = f"Looks like {codes.TRADES[looks_like][0].lower()} work, in {where}."
     else:
         sentence = f"May fit your work, in {where}."
 
@@ -82,13 +110,20 @@ def build_reason(profile, contract, same_trade, shared_words):
     return sentence[:400]
 
 
-def score_contracts(profile):
-    """Return a list of (score, similarity, contract, reason), best first."""
+def score_contracts(profile, use_minilm=True):
+    """Return a list of (score, similarity, contract, reason, method), best first."""
     found = candidates(profile)
-    sims, shared = keyword_similarity(profile_text(profile), [contract_text(c) for c in found])
+    keyword_sims, shared = keyword_similarity(profile_text(profile), [contract_text(c) for c in found])
+    minilm_sims = minilm_similarity(profile, found) if use_minilm else [(None, None)] * len(found)
     results = []
-    for contract, sim, words in zip(found, sims, shared):
+    for contract, keyword_sim, (minilm_sim, looks_like), words in zip(found, keyword_sims, minilm_sims, shared):
+        keyword_sim = float(keyword_sim)
+        if minilm_sim is None:
+            method, sim = "keywords", keyword_sim
+        else:
+            method, sim = "minilm", MINILM_WEIGHT * minilm_sim + (1 - MINILM_WEIGHT) * keyword_sim
         same_trade = trade_match(profile, contract)
+        close_enough = keyword_sim > MIN_KEYWORD or (minilm_sim is not None and minilm_sim >= MIN_MINILM)
         score = SIMILARITY_WEIGHT * sim
         if same_trade:
             score += TRADE_BONUS
@@ -96,9 +131,10 @@ def score_contracts(profile):
             score += SET_ASIDE_BONUS
         if contract.days_left is not None and contract.days_left >= 7:
             score += TIME_BONUS
-        if score < MIN_SCORE or not (same_trade or sim > 0.05):
+        if score < MIN_SCORE or not (same_trade or close_enough):
             continue
-        results.append((round(score, 4), float(sim), contract, build_reason(profile, contract, same_trade, words)))
+        reason = build_reason(profile, contract, same_trade, words, looks_like if method == "minilm" else None)
+        results.append((round(score, 4), sim, contract, reason, method))
     results.sort(key=lambda r: (-r[0], r[2].due_date))
     return results[:KEEP]
 
@@ -108,7 +144,7 @@ def refresh_matches(profile):
     results = score_contracts(profile)
     Match.objects.filter(profile=profile).delete()
     Match.objects.bulk_create([
-        Match(profile=profile, contract=c, score=score, similarity=sim, reason=reason)
-        for score, sim, c, reason in results
+        Match(profile=profile, contract=c, score=score, similarity=sim, reason=reason, method=method)
+        for score, sim, c, reason, method in results
     ])
     return len(results)

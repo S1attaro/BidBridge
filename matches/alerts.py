@@ -18,7 +18,7 @@ MIN_DAYS_LEFT = 2
 def new_jobs_for(profile, since):
     """Matching jobs that showed up on BidBridge after `since`, best fit first."""
     jobs = []
-    for score, sim, contract, reason in score_contracts(profile):
+    for score, sim, contract, reason, method in score_contracts(profile):
         if contract.created <= since:
             continue
         if contract.days_left is None or contract.days_left < MIN_DAYS_LEFT:

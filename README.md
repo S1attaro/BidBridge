@@ -23,13 +23,13 @@ INFO 490, Project 2. Connor Slattery (cslat@illinois.edu).
 | Contract page with quick facts, full posting, and SAM.gov link | Working |
 | JSON API (`/api/contracts/`) | Working |
 | Plain AI summaries (Groq), with checks and a no-AI fallback | Working |
-| Profile (3 short steps) and My Matches with a reason for each job | Working (keyword matching) |
+| Profile (3 short steps) and My Matches with a reason for each job | Working |
 | Saved contracts with status and notes | Working |
 | Map of open jobs by state, with a searchable state list | Working |
 | Jobs grouped and colored by days left, details in a side panel | Working |
 | Distance from your business, and "You can bid" from your profile | Working |
 | Count of "Bid on SAM.gov" clicks | Working |
-| Embedding matching (MiniLM) | Next |
+| MiniLM matching (vectors made on the PC, NumPy math on the site) | Working |
 | Dashboard (`/dashboard/`): open jobs by trade, state, and agency, bid clicks per day, and a CSV download | Working |
 
 ## Setup (Windows)
@@ -177,7 +177,7 @@ GET /api/contracts/<notice_id>/
 python manage.py test
 ```
 
-160 tests. Outside services (SAM.gov, Groq) are faked, so no keys are needed.
+170 tests. Outside services (SAM.gov, Groq) are faked, so no keys are needed.
 
 ## More docs
 

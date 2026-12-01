@@ -62,6 +62,8 @@ class Contract(models.Model):
     # Agencies repost a job when they change it. Only the newest copy is shown.
     dupe_key = models.CharField(max_length=200, blank=True, db_index=True)
     is_repeat = models.BooleanField(default=False, db_index=True)
+    # MiniLM vector (384 float32 numbers) for matching. Made on the PC by embed_jobs.
+    vector = models.BinaryField(null=True, blank=True, editable=False)
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
 

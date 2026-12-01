@@ -35,6 +35,10 @@ class RefreshTests(TestCase):
         patcher = patch.object(refresh_jobs, "extract_path", return_value=self.path)
         patcher.start()
         self.addCleanup(patcher.stop)
+        # Tests never load the real MiniLM model, even on a PC that has it.
+        no_model = patch.object(refresh_jobs.embeddings, "model_is_installed", return_value=False)
+        no_model.start()
+        self.addCleanup(no_model.stop)
         sample = write_csv()
         self.addCleanup(os.remove, sample)
         with open(sample, "rb") as f:

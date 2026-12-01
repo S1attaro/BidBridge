@@ -58,7 +58,9 @@ Short titles come from `contracts/cleanup.py`, which is rule based.
 - **Dashboard** (`/dashboard/`): 4 numbers at the top, bar charts by trade, state, and agency, and bid clicks per day. The trade and state menus filter the numbers, the charts, and the CSV.
   - Jobs with no trade or no place get a note instead of a bar, since they would hide the rest.
   - The CSV puts a `'` in front of any cell that starts with `=`, `+`, `-`, or `@`, so a spreadsheet can't run it as a formula.
-- **Planned:** embedding matching (MiniLM, computed on a local PC).
+- **MiniLM matching:** `python manage.py embed_jobs` makes vectors on this PC. The daily refresh runs it for
+  new jobs. Needs `pip install -r requirements-embed.txt` (only on this PC, never on the server).
+  Use `embed_jobs --all` after changing the trade text in `contracts/embeddings.py`.
 - **Backup AI:** NCSA Lumen works with the same code. Set `AI_BASE_URL=https://lumen.ncsa.illinois.edu/v1` plus a Lumen key and model.
 
 ## Settings (`.env`, see `.env.example`)
@@ -87,6 +89,8 @@ For real emails, use a Gmail app password with `EMAIL_HOST=smtp.gmail.com`.
 - **Few matches for some profiles.** Some trade and state mixes have very few open jobs, and some of those are only for 8(a) or veteran-owned businesses. For a demo, use more states or trades.
 - **"Place not listed".** SAM.gov leaves the place blank on many jobs, mostly remote services and research.
 - **Odd titles like "NGC".** The original SAM.gov title is just that.
+- **Foreign jobs with a US state code.** A few overseas jobs have a country code in the state field, so
+  "Casablanca, MA" (Morocco) looks like Massachusetts. Not fixed yet.
 - **Titles ending in a solicitation number.** That's how look-alike jobs are told apart.
 
 ## Still to do

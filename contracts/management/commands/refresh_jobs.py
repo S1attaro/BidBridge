@@ -4,7 +4,8 @@
    Skipped if the copy on disk is less than 20 hours old.
 2. Load the open jobs from it and close jobs that are past due.
 3. Use the API to add anything posted since the file was made.
-4. Email new jobs to users who turned on job alerts.
+4. Make MiniLM vectors for new jobs, if the model is installed on this PC.
+5. Email new jobs to users who turned on job alerts.
 
 If the download fails, it falls back to the API and loads the last 30 days.
 
@@ -24,7 +25,7 @@ from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
-from contracts import clients, importer
+from contracts import clients, embeddings, importer
 
 EXTRACT_URL = (
     "https://sam.gov/api/prod/fileextractservices/v1/api/download/"
@@ -102,6 +103,12 @@ class Command(BaseCommand):
             call_command("fetch_new", days=days, max_calls=calls, stdout=self.stdout, stderr=self.stderr)
         else:
             self.stdout.write("No API calls left today. New jobs will come in tomorrow.")
+
+        # MiniLM vectors for new jobs. Only on a PC with the model installed, never on the server.
+        if embeddings.model_is_installed():
+            call_command("embed_jobs", stdout=self.stdout, stderr=self.stderr)
+        else:
+            self.stdout.write("MiniLM isn't installed here, so new jobs use keyword matching.")
 
         call_command("send_alerts", stdout=self.stdout, stderr=self.stderr)
         self.stdout.write(self.style.SUCCESS("Done."))

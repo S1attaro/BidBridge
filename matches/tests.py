@@ -23,7 +23,7 @@ class MatchingTests(TestCase):
         self.cleaning = make_contract("c1", "Janitorial services", naics="561720", state="IL", set_aside="")
 
     def ids(self):
-        return [c.notice_id for _, _, c, _ in score_contracts(self.profile)]
+        return [c.notice_id for _, _, c, _, _ in score_contracts(self.profile)]
 
     def test_trade_match_ranks_first(self):
         self.assertEqual(self.ids()[0], "r1")
@@ -49,7 +49,7 @@ class MatchingTests(TestCase):
         self.assertNotIn("c1", self.ids())
 
     def test_reason_sentence(self):
-        reason = dict((c.notice_id, r) for _, _, c, r in score_contracts(self.profile))["r1"]
+        reason = dict((c.notice_id, r) for _, _, c, r, _ in score_contracts(self.profile))["r1"]
         self.assertEqual(reason, "Your kind of work in Peoria, IL. Only for small businesses.")
 
     def test_refresh_replaces_matches(self):
