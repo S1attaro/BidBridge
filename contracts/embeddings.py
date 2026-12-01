@@ -1,11 +1,10 @@
 """MiniLM vectors for job matching.
 
-The model (all-MiniLM-L6-v2) runs only on the PC that refreshes the jobs, since it needs PyTorch.
+The model (all-MiniLM-L6-v2) runs only where the jobs are refreshed (the server), since it needs PyTorch.
 It turns each open job into 384 numbers and saves them on the job. It also saves one vector per
-trade in data/trade_vectors.json. The site only does the cosine math with NumPy, so the server
-never needs PyTorch.
+trade in data/trade_vectors.json. Web pages only do the cosine math with NumPy.
 
-    pip install -r requirements-embed.txt     (once, on the PC)
+    pip install -r requirements-embed.txt     (once, where the refresh runs)
     python manage.py embed_jobs
 """
 

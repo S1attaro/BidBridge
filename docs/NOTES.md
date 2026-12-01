@@ -95,12 +95,8 @@ For real emails, use a Gmail app password with `EMAIL_HOST=smtp.gmail.com`.
 
 ## Still to do
 
-- Deploy to PythonAnywhere (free plan).
-  - Check whether `sam.gov` and `api.sam.gov` are on the free allowlist.
-  - If they aren't, refresh on the PC and move the data with `dumpdata` and `loaddata`.
-  - Don't install PyTorch on the server.
 - Final (Dec 8):
-  - 5-test eval table, 2 failure cases, and one before/after improvement
+  - Done Dec 1: deploy to Azure, and the eval tables, failure cases, and before/after (`README_AI.md` section 3)
   - Cost comparison (Groq vs local GPU)
   - Plan for 10,000 users
   - Security notes

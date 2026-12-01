@@ -29,7 +29,7 @@ INFO 490, Project 2. Connor Slattery (cslat@illinois.edu).
 | Jobs grouped and colored by days left, details in a side panel | Working |
 | Distance from your business, and "You can bid" from your profile | Working |
 | Count of "Bid on SAM.gov" clicks | Working |
-| MiniLM matching (vectors made on the PC, NumPy math on the site) | Working |
+| MiniLM matching (vectors made by the daily refresh on the server, NumPy math on each page) | Working |
 | Dashboard (`/dashboard/`): open jobs by trade, state, and agency, bid clicks per day, and a CSV download | Working |
 
 ## Setup (Windows)
@@ -58,7 +58,7 @@ python manage.py runserver
 | `DJANGO_SECRET_KEY` | Any long random string. Required when `DJANGO_DEBUG=False`. |
 | `DJANGO_DEBUG` | `True` on your computer, `False` on the server. |
 | `DJANGO_ALLOWED_HOSTS` | Comma list, like `127.0.0.1,localhost` |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | The site address on the server, like `https://name.pythonanywhere.com` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | The site address on the server, like `https://bidbridge-uiuc.northcentralus.cloudapp.azure.com` |
 | `SAM_API_KEY` | Free key from SAM.gov (Account Details > Public API Key) |
 | `SAM_DAILY_CALL_CAP` | Stop after this many SAM.gov calls a day. Default 8. |
 | `GROQ_API_KEY` | Free key from https://console.groq.com/keys |

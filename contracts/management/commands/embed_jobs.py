@@ -1,4 +1,4 @@
-"""Make MiniLM vectors for open jobs that don't have one yet. Runs on the PC, not the server.
+"""Make MiniLM vectors for open jobs that don't have one yet. The daily refresh runs it on the server.
 
     python manage.py embed_jobs           # only jobs with no vector
     python manage.py embed_jobs --all     # redo every open job
