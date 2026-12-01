@@ -177,7 +177,7 @@ GET /api/contracts/<notice_id>/
 python manage.py test
 ```
 
-146 tests. Outside services (SAM.gov, Groq) are faked, so no keys are needed.
+151 tests. Outside services (SAM.gov, Groq) are faked, so no keys are needed.
 
 ## More docs
 

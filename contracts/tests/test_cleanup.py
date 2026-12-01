@@ -44,6 +44,12 @@ class ShortTitleTests(TestCase):
     def test_no_em_dashes(self):
         self.assertNotIn("—", short_title("Guard Services — CDC Facilities"))
 
+    def test_demo_means_demolition(self):
+        # "Demo" on BidBridge marks a made-up test job, so real titles spell it out.
+        self.assertEqual(short_title("Z1DA--550-20-121 Demo Old Boiler Plant B100 (CON)"), "Demolish Old Boiler Plant B100")
+        self.assertEqual(short_title("Boiler Demo and Replacement"), "Boiler Demolition and Replacement")
+        self.assertEqual(short_title("Demonstration Garden Upkeep"), "Demonstration Garden Upkeep")
+
     def test_long_title_keeps_what_the_work_is(self):
         title = ("Mississippi River, Baton Rouge to Gulf of Mexico, Southwest Pass Maintenance Dredging, "
                  "Cutterhead Dredge No. 2-2025 (OM25276)")

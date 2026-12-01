@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}BidBridge{% endblock %} | BidBridge</title>
-  <meta name="description" content="Find government jobs you can win. Every open federal job for your trade, in plain words, with a direct link to bid.">
+  <meta name="description" content="Find government jobs you can win. Open federal jobs for on-site work in your trade, in plain words, with a direct link to bid.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2317181c'/%3E%3Cpath d='M4.5 15.5c2-5 13-5 15 0' stroke='white' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3Cpath d='M4 15.5h16' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preload" href="{% static 'fonts/Geist-Variable.woff2' %}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=12">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=13">
   {% block head %}{% endblock %}
 </head>
 <body data-page="{{ request.resolver_match.namespace }}:{{ request.resolver_match.url_name }}">
@@ -24,7 +24,7 @@
       {% with name=request.resolver_match.namespace %}
       <nav class="nav" aria-label="Main">
         <a href="{% url 'contracts:list' %}{% if request.session.last_browse %}?{{ request.session.last_browse }}{% endif %}" class="nav-hide-sm {% if name == 'contracts' or name == 'core' and request.resolver_match.url_name == 'home' %}on{% endif %}">Jobs</a>
-        <a href="{% url 'matches:list' %}" class="nav-hide-sm {% if name == 'matches' and request.resolver_match.url_name != 'profile' %}on{% endif %}">My matches</a>
+        <a href="{% url 'matches:list' %}" class="{% if not user.is_authenticated %}nav-hide-sm {% endif %}{% if name == 'matches' and request.resolver_match.url_name != 'profile' %}on{% endif %}"><span class="hide-sm">My matches</span><span class="show-sm">Matches</span></a>
         <a href="{% url 'saved:list' %}" class="{% if not user.is_authenticated %}nav-hide-sm {% endif %}{% if name == 'saved' %}on{% endif %}">Saved <span class="count-badge{% if saved_ids %} on{% endif %}" id="savedCount">{{ saved_ids|length }}</span></a>
         {% if user.is_authenticated %}
           <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="navlink">Log out</button></form>

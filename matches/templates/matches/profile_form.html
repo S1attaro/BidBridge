@@ -78,6 +78,7 @@
     </fieldset>
   </form>
 </section>
+{% if not is_new %}<form class="show-sm logout-sm" action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="btn full">Log out</button></form>{% endif %}
 </div>
 {% endblock %}
 

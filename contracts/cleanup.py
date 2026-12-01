@@ -108,6 +108,12 @@ def _drop_dangling(text):
     return " ".join(words).strip(EDGE)
 
 
+def spell_out_demo(text):
+    """In SAM.gov titles "Demo" means demolition. On BidBridge, "Demo" marks a made-up test job."""
+    text = re.sub(r"^demo\b", "Demolish", text, flags=re.I)
+    return re.sub(r"\bdemo\b", lambda m: "Demolition" if m.group(0)[0].isupper() else "demolition", text, flags=re.I)
+
+
 def short_title(title, max_len=MAX_LEN):
     original = _tidy(title or "")
     text = _tidy(PSC_PREFIX.sub("", (title or "").strip()))
@@ -133,6 +139,7 @@ def short_title(title, max_len=MAX_LEN):
     if len(re.sub(r"[^A-Za-z]", "", text)) < 4:
         text = original
     text = fix_case(text)
+    text = spell_out_demo(text)
     return _shorten(text[:1].upper() + text[1:], max_len)
 
 

@@ -74,6 +74,11 @@ class ProfileViewTests(TestCase):
         self.assertRedirects(response, reverse("matches:list"))
         self.assertContains(self.client.get(reverse("matches:list")), "Roof replacement")
 
+    def test_profile_page_has_log_out_for_phones(self):
+        self.assertNotContains(self.client.get(reverse("matches:profile")), "logout-sm")
+        self.post_profile()
+        self.assertContains(self.client.get(reverse("matches:profile")), "logout-sm")
+
     def test_must_pick_a_trade(self):
         response = self.post_profile(trades=[])
         self.assertEqual(response.status_code, 200)

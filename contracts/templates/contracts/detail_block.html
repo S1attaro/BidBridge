@@ -20,7 +20,7 @@
 
     <h4>Key dates</h4>
     <div class="dates">
-      <div class="date"><span>Bids due</span><div>{{ contract.due_date|date:"M j, g:i A" }}<a href="{% url 'contracts:calendar' contract.notice_id %}">Add to calendar</a></div></div>
+      <div class="date"><span>Bids due</span><div>{{ contract.due_date|date:"M j, g:i A T" }}<a href="{% url 'contracts:calendar' contract.notice_id %}">Add to calendar</a></div></div>
       {% for d in contract.summary.key_dates %}<div class="date"><span>{{ d.what }}</span><div>{{ d.when }}</div></div>{% endfor %}
     </div>
 

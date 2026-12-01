@@ -97,6 +97,14 @@ class PageTests(TestCase):
         self.assertContains(response, "Bid on SAM.gov")
         self.assertContains(response, "Roofing")
 
+    def test_due_time_shows_time_zone(self):
+        response = self.client.get(reverse("contracts:detail", args=["r1"]))
+        self.assertRegex(response.content.decode(), r"\d:\d\d [AP]M C[SD]T")
+
+    def test_error_page_has_no_crash(self):
+        from django.template.loader import render_to_string
+        self.assertIn("Something went wrong", render_to_string("500.html"))
+
     def test_calendar_file(self):
         response = self.client.get(reverse("contracts:calendar", args=["r1"]))
         self.assertEqual(response["Content-Type"], "text/calendar")

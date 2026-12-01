@@ -29,6 +29,15 @@ class SavedTests(TestCase):
         self.assertContains(response, "Roof repair")
         self.assertNotContains(response, "Cleaning job")
 
+    def test_closed_jobs_go_last(self):
+        closed = make_contract("old", "Closed job", due_days=-2)
+        later = make_contract("late", "Later job", due_days=30)
+        for job in [later, closed, self.contract]:
+            SavedContract.objects.create(user=self.user, contract=job)
+        response = self.client.get(reverse("saved:list"))
+        order = [s.contract.notice_id for s in response.context["saved"]]
+        self.assertEqual(order, ["r1", "late", "old"])
+
     def test_update_status_and_note(self):
         s = SavedContract.objects.create(user=self.user, contract=self.contract)
         self.client.post(reverse("saved:edit", args=[s.pk]), {"status": "bidding", "note": "Site visit Monday"})

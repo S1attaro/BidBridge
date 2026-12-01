@@ -1,9 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Case, Value, When
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from django.views.generic import DeleteView, ListView, UpdateView
@@ -48,6 +50,11 @@ class MySavedMixin(LoginRequiredMixin):
 class SavedListView(MySavedMixin, ListView):
     template_name = "saved/saved_list.html"
     context_object_name = "saved"
+
+    def get_queryset(self):
+        # Soonest due first, with closed jobs at the bottom.
+        closed = Case(When(contract__due_date__lt=timezone.now(), then=Value(1)), default=Value(0))
+        return super().get_queryset().order_by(closed, "contract__due_date")
 
 
 class SavedUpdateView(MySavedMixin, UpdateView):

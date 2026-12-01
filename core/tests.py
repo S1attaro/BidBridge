@@ -23,5 +23,6 @@ class AccountTests(TestCase):
         User.objects.create_user("roofer1", password="tin-roof-2026")
         self.client.post(reverse("login"), {"username": "roofer1", "password": "tin-roof-2026"})
         self.assertContains(self.client.get(reverse("core:home")), "Log out")
+        self.assertContains(self.client.get(reverse("core:home")), '<span class="show-sm">Matches</span>')
         self.client.post(reverse("logout"))
         self.assertContains(self.client.get(reverse("core:home")), "Get started")
