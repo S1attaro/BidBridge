@@ -77,6 +77,8 @@ sudo systemctl enable bidbridge
 sed -e "s/HOSTNAME/$HOST/" -e "s/IPADDRESS/$IP/" deploy/nginx.conf | sudo tee /etc/nginx/sites-available/bidbridge > /dev/null
 sudo ln -sf /etc/nginx/sites-available/bidbridge /etc/nginx/sites-enabled/bidbridge
 sudo rm -f /etc/nginx/sites-enabled/default
+# Don't tell visitors the nginx version.
+sudo sed -i 's/# server_tokens off;/server_tokens off;/' /etc/nginx/nginx.conf
 # nginx needs to reach the static files inside this home folder.
 chmod o+x "$HOME" "$APP"
 sudo nginx -t

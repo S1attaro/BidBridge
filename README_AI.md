@@ -345,6 +345,7 @@ One server (2 vCPUs, 4 GB), SQLite, 2 gunicorn workers behind nginx, and 3 user 
   formulas.
 - **"Stop these emails"** asks before turning alerts off, so email link scanners can't do it by accident.
 - The page can't be shown inside another site's frame (clickjacking header).
+- **The server doesn't show its nginx version** to visitors (`server_tokens off`).
 
 ### Still open
 
