@@ -155,3 +155,12 @@ class AllauthPagesTests(TestCase):
     def test_allauth_signup_and_reset_are_gone(self):
         self.assertEqual(self.client.get("/auth/signup/").status_code, 404)
         self.assertEqual(self.client.get("/auth/password/reset/").status_code, 404)
+
+
+class PrivacyPageTests(TestCase):
+    """Google needs a privacy page to let anyone sign in."""
+
+    def test_page_loads_and_is_in_the_footer(self):
+        page = self.client.get(reverse("core:privacy"))
+        self.assertContains(page, "We don't sell or share your information.")
+        self.assertContains(self.client.get(reverse("core:home")), 'href="/privacy/"')
