@@ -86,8 +86,6 @@
   var opts = document.getElementById("opts");
   var find = document.getElementById("stateFind");
   var go = document.getElementById("goSt");
-  var showJobs = document.getElementById("showJobs");
-  var allText = showJobs.firstChild.textContent;
   var all = Array.prototype.slice.call(opts.querySelectorAll(".opt"));
   var active = 0;
 
@@ -125,10 +123,9 @@
       return '<button type="button" data-st="' + c + '" aria-label="Remove ' + escape(names[c]) + '">' + escape(names[c]) + "<b>&times;</b></button>";
     }).join("");
     var total = picked.reduce(function (t, c) { return t + (counts[c] || 0); }, 0);
-    go.disabled = !picked.length;
-    go.textContent = picked.length ? "Show " + total.toLocaleString() + " jobs" : "Show jobs";
-    showJobs.classList.toggle("ready", picked.length > 0);
-    showJobs.firstChild.textContent = picked.length ? "Show " + total.toLocaleString() + " jobs" : allText;
+    // One button: all jobs until a state is picked, then just those states.
+    go.textContent = picked.length ? "Show " + total.toLocaleString() + " job" + (total === 1 ? "" : "s") : go.dataset.all;
+    document.getElementById("clearSt").hidden = !picked.length;
   }
   function escape(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
 
@@ -149,7 +146,6 @@
     if (a) { a.classList.add("active"); a.scrollIntoView({ block: "nearest" }); }
   });
   go.addEventListener("click", function () { scrollToJobs(); });
-  showJobs.addEventListener("click", function (e) { e.preventDefault(); scrollToJobs(); });
   document.getElementById("clearSt").addEventListener("click", function () { picked = []; paint(); drawList(); load(); });
 
   // Picking a state never moves the page. People often pick several and think first,
