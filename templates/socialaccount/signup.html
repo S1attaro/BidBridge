@@ -1,0 +1,12 @@
+{% extends "socialaccount/_page.html" %}
+{% block title %}Finish signing up{% endblock %}
+{% block card %}
+<h1>Almost done</h1>
+<p class="muted">Pick a username for BidBridge.</p>
+<form method="post" action="{% url 'socialaccount_signup' %}">
+  {% csrf_token %}
+  {% include "includes/form.html" %}
+  {{ redirect_field }}
+  <button type="submit" class="btn dark full">Create account</button>
+</form>
+{% endblock %}

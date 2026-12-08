@@ -5,6 +5,7 @@
   <div class="card narrow auth">
     <h1>Get started free</h1>
     <p class="muted">See the jobs that fit your business in about a minute.</p>
+    {% if google_ready %}{% include "includes/google_button.html" %}{% endif %}
     <form method="post">
       {% csrf_token %}
       {% include "includes/form.html" %}

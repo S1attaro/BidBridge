@@ -1,0 +1,10 @@
+{% extends "socialaccount/_page.html" %}
+{% block title %}Continue with Google{% endblock %}
+{% block card %}
+<h1>Continue with Google</h1>
+<p class="muted">You'll pick your Google account on the next screen.</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit" class="btn dark full">Continue</button>
+</form>
+{% endblock %}

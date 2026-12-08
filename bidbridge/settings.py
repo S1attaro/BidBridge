@@ -37,6 +37,10 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
+    "allauth",
+    "allauth.account",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
     "core",
     "contracts",
     "summaries",
@@ -53,6 +57,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
 ]
 
 ROOT_URLCONF = "bidbridge.urls"
@@ -68,6 +73,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.saved_ids",
+                "core.context_processors.google",
             ],
         },
     },
@@ -113,6 +119,35 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "matches:list"
 LOGOUT_REDIRECT_URL = "core:home"
+
+# Sign in with Google (django-allauth). The button only shows once both keys are in .env.
+# Make them at console.cloud.google.com > APIs & Services > Credentials > OAuth client ID.
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
+GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
+GOOGLE_READY = bool(GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET)
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "APP": {"client_id": GOOGLE_CLIENT_ID, "secret": GOOGLE_CLIENT_SECRET, "key": ""},
+        "SCOPE": ["profile", "email"],
+        # Let people pick which Google account to use.
+        "AUTH_PARAMS": {"prompt": "select_account"},
+        "OAUTH_PKCE_ENABLED": True,
+    }
+}
+# allauth only handles Google. Usernames and passwords stay on our own login and signup pages.
+SOCIALACCOUNT_ONLY = True
+ACCOUNT_EMAIL_VERIFICATION = "none"
+# Our own accounts have no email, so a Google email never clashes with one.
+ACCOUNT_UNIQUE_EMAIL = False
+SOCIALACCOUNT_AUTO_SIGNUP = True
+# Never log someone into an existing account just because the email matches.
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
+ACCOUNT_SIGNUP_REDIRECT_URL = "matches:profile"
+ACCOUNT_ADAPTER = "core.google.QuietAccountAdapter"
 
 # Outside APIs. Keys live in .env, never in the code.
 SAM_API_KEY = os.environ.get("SAM_API_KEY", "")

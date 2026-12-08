@@ -1,0 +1,7 @@
+{% extends "socialaccount/_page.html" %}
+{% block title %}Sign in cancelled{% endblock %}
+{% block card %}
+<h1>Sign in cancelled</h1>
+<p class="muted">You didn't finish signing in with Google. Nothing was changed.</p>
+<a class="btn dark full" href="{% url 'login' %}">Back to log in</a>
+{% endblock %}

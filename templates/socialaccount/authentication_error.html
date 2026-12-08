@@ -1,0 +1,7 @@
+{% extends "socialaccount/_page.html" %}
+{% block title %}Couldn't sign in{% endblock %}
+{% block card %}
+<h1>Couldn't sign in with Google</h1>
+<p class="muted">Something went wrong on the way back from Google. Try again, or log in with your username.</p>
+<a class="btn dark full" href="{% url 'login' %}">Back to log in</a>
+{% endblock %}

@@ -5,6 +5,7 @@
   <div class="card narrow auth">
     <h1>Welcome back</h1>
     <p class="muted">Log in to see your matches and saved jobs.</p>
+    {% if google_ready %}{% include "includes/google_button.html" %}{% endif %}
     <form method="post">
       {% csrf_token %}
       {% include "includes/form.html" %}
