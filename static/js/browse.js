@@ -214,6 +214,12 @@
       load();
     });
   });
+  // Drop the fade on the due-date buttons once they're scrolled to the end (phones only).
+  var whenRow = filters.querySelector(".when");
+  function fadeEdge() { whenRow.classList.toggle("at-end", whenRow.scrollLeft + whenRow.clientWidth >= whenRow.scrollWidth - 2); }
+  whenRow.addEventListener("scroll", fadeEdge);
+  window.addEventListener("resize", fadeEdge);
+  fadeEdge();
   var can = document.getElementById("canBid");
   if (can) can.addEventListener("click", function () { can.setAttribute("aria-pressed", can.getAttribute("aria-pressed") !== "true"); load(); });
   function pickWhen(value) {

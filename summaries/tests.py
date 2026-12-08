@@ -135,16 +135,16 @@ class SummaryTests(TestCase):
         with patch("summaries.views.HOURLY_LIMIT", 0), patch.object(ai.clients, "post_json") as fake:
             response = self.client.post(reverse("summaries:make", args=["r1"]))
         fake.assert_not_called()
-        self.assertContains(response, "Basic summary")
+        self.assertContains(response, "ai-tag plain\">Basic<")
 
     def test_rate_limit_is_per_visitor_behind_nginx(self):
         url = reverse("summaries:make", args=["r1"])
         with patch("summaries.views.HOURLY_LIMIT", 1), patch.object(ai.clients, "post_json", side_effect=ApiError("down")):
             self.client.post(url, {"retry": "1"}, HTTP_X_REAL_IP="1.1.1.1")
-            used = cache.get("summary-uses-1.1.1.1")
+            used = cache.get("summary-uses-1.1.1.1")[0]
             self.client.post(url, {"retry": "1"}, HTTP_X_REAL_IP="2.2.2.2")
         self.assertEqual(used, 1)
-        self.assertEqual(cache.get("summary-uses-2.2.2.2"), 1)
+        self.assertEqual(cache.get("summary-uses-2.2.2.2")[0], 1)
 
     def test_view_get_not_allowed(self):
         self.assertEqual(self.client.get(reverse("summaries:make", args=["r1"])).status_code, 405)

@@ -1,18 +1,9 @@
 from django import template
+from django.utils.html import format_html
 
 from contracts import codes
 
 register = template.Library()
-
-
-@register.filter
-def trade_icon(key):
-    return codes.TRADE_ICONS.get(key, "\U0001F527")
-
-
-@register.filter
-def set_aside_icon(key):
-    return codes.SET_ASIDE_ICONS.get(key, "\U0001F4C4")
 
 
 @register.filter
@@ -71,3 +62,11 @@ def urgency_chip(days):
 @register.filter
 def urgency_dot(days):
     return "rgb({},{},{})".format(*urgency_rgb(days))
+
+
+@register.simple_tag
+def icon(name, label=""):
+    """One icon from templates/includes/icons.html. Pass a label only when the icon is the only thing saying it."""
+    if label:
+        return format_html('<svg class="ic" role="img" aria-label="{}"><use href="#i-{}"></use></svg>', label, name)
+    return format_html('<svg class="ic" aria-hidden="true"><use href="#i-{}"></use></svg>', name)

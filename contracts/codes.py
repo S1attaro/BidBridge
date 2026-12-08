@@ -29,13 +29,6 @@ TRADES = {
 
 TRADE_CHOICES = [(key, name) for key, (name, codes) in TRADES.items()]
 
-TRADE_ICONS = {
-    "roofing": "🏠", "plumbing-hvac": "🌡️", "electrical": "⚡", "painting": "🖌️",
-    "flooring": "🧱", "drywall": "🛠️", "concrete": "🚧", "building": "🏗️",
-    "landscaping": "🌿", "janitorial": "🧹", "building-services": "❄️", "pest-control": "🐜",
-    "security": "🛡️", "waste": "♻️", "trucking": "🚚", "it": "💻",
-    "engineering": "📐", "office-supplies": "📎", "food": "🍽️",
-}
 
 
 def trade_for_naics(naics):
@@ -85,9 +78,6 @@ SET_ASIDE_WHO = {
 }
 
 
-SET_ASIDE_ICONS = {"8a": "\U0001F4CB", "hubzone": "\U0001F4CD", "sdvosb": "\U0001F396\uFE0F", "vosb": "\U0001F396\uFE0F",
-                   "wosb": "\U0001F469\u200D\U0001F4BC"}
-
 
 def set_aside_who(code):
     """Plain words for who can bid, like "small businesses". Empty if anyone can."""
@@ -105,8 +95,8 @@ def set_aside_name(code):
 NOTICE_TYPES = {
     "Solicitation": "Open for bids",
     "Combined Synopsis/Solicitation": "Open for bids",
-    "Presolicitation": "Coming soon",
-    "Sources Sought": "Looking for businesses",
+    "Presolicitation": "Bids open later",
+    "Sources Sought": "Not taking bids yet",
 }
 
 

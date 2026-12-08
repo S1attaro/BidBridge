@@ -1,6 +1,9 @@
+from collections import Counter
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import IntegrityError
 from django.db.models import Case, Value, When
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -32,7 +35,11 @@ def toggle_save(request, notice_id):
         saved.delete()
         now_saved = False
     else:
-        SavedContract.objects.create(user=request.user, contract=contract)
+        # A double click can send two saves at once. The second one just finds it already saved.
+        try:
+            SavedContract.objects.create(user=request.user, contract=contract)
+        except IntegrityError:
+            pass
         now_saved = True
     if request.headers.get("X-Requested-With") == "fetch":
         return JsonResponse({"saved": now_saved})
@@ -55,6 +62,16 @@ class SavedListView(MySavedMixin, ListView):
         # Soonest due first, with closed jobs at the bottom.
         closed = Case(When(contract__due_date__lt=timezone.now(), then=Value(1)), default=Value(0))
         return super().get_queryset().order_by(closed, "contract__due_date")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # One line like "2 thinking about it, 1 bid sent", so people see where their bids stand.
+        counts = Counter(s.status for s in context["saved"])
+        names = dict(SavedContract.STATUSES)
+        context["status_line"] = ", ".join(
+            f"{counts[key]} {names[key].lower()}" for key, _ in SavedContract.STATUSES if counts[key]
+        )
+        return context
 
 
 class SavedUpdateView(MySavedMixin, UpdateView):

@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from . import codes
+from .bidding import TAKING_BIDS
 from .models import Contract
 
 SORTS = {
@@ -106,7 +107,8 @@ def filter_contracts(params, queryset=None, profile=None):
         qs = qs.filter(place_state__in=states)
 
     if params.get("can_bid") and profile is not None:
-        qs = qs.filter(can_bid_q(profile))
+        # Allowed to bid, and the agency is taking bids now.
+        qs = qs.filter(can_bid_q(profile), notice_type__in=TAKING_BIDS)
 
     group = params.get("set_aside")
     if group == "none":

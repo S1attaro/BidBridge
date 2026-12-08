@@ -41,6 +41,12 @@ class ShortTitleTests(TestCase):
             if title.strip():
                 self.assertTrue(result)
 
+    def test_star_flags_are_dropped(self):
+        result = short_title("*****update Sow***** USCG Tracen Petaluma Monthly Boiler Maintenance")
+        self.assertNotIn("*", result)
+        self.assertNotIn("update", result.lower())
+        self.assertIn("Boiler Maintenance", result)
+
     def test_no_em_dashes(self):
         self.assertNotIn("—", short_title("Guard Services — CDC Facilities"))
 

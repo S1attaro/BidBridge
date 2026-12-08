@@ -1,8 +1,12 @@
 {% extends "base.html" %}
+{% load bb %}
 {% block title %}{{ contract.display_title }}{% endblock %}
+{% block og_title %}{{ contract.display_title }}{% endblock %}
+{% block og_description %}{{ contract.basic_summary.summary }} {{ contract.stage.due_label }} {{ contract.due_date|date:"M j" }}.{% endblock %}
+{% block description %}{{ contract.basic_summary.summary }}{% endblock %}
 {% block content %}
 <div class="wrap page">
-  <p class="small" style="max-width:640px;margin:0 auto 12px"><a href="{% url 'contracts:list' %}">&larr; All jobs</a></p>
+  <p class="small" style="max-width:640px;margin:0 auto 12px"><a class="back" href="{% url 'contracts:list' %}">{% icon "arrow-left" %}All jobs</a></p>
   <div class="detail-page">{% include "contracts/detail_block.html" %}</div>
 </div>
 {% endblock %}

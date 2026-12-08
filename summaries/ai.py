@@ -236,16 +236,26 @@ def requirement_sentences(text, limit=3):
     return picked[:limit]
 
 
+def who_can_bid(contract):
+    """One sentence that fits the stage. A job that isn't taking bids can't say "can bid"."""
+    who = codes.set_aside_who(contract.set_aside)
+    key = contract.stage["key"]
+    if key == "sources":
+        later = f" If it opens for bids, only {who} can bid." if who else ""
+        return "It isn't taking bids yet. Businesses that could do the work can reply." + later
+    if key == "soon":
+        return f"Bids open later. Only {who} will be able to bid." if who else "Bids open later."
+    return f"Only {who} can bid." if who else "Any business can bid."
+
+
 def simple_summary(contract, text=""):
     agency = contract.agency.short_name if contract.agency else "A federal agency"
     work = (contract.trade_name or "work").lower()
     place = f" in {contract.place}" if contract.place else ""
-    parts = [f"{agency} needs {work}{place}.", f"The job is: {contract.title}."]
-    who = codes.set_aside_who(contract.set_aside)
-    parts.append(f"Only {who} can bid." if who else "Any business can bid.")
+    parts = [f"{agency} needs {work}{place}.", who_can_bid(contract)]
     return {
-        "summary": " ".join(parts),
-        "job": contract.title[:120],
+        "summary": " ".join(p for p in parts if p),
+        "job": contract.display_title[:120],
         "requirements": requirement_sentences(text),
         "skills": [contract.trade_name] if contract.trade_name else [],
         "key_dates": [],

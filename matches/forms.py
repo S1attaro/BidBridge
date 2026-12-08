@@ -1,6 +1,7 @@
 import re
 
 from django import forms
+from django.conf import settings
 
 from contracts import codes
 
@@ -41,6 +42,13 @@ class ProfileForm(forms.ModelForm):
             "business_name": forms.TextInput(attrs={"placeholder": "Optional"}),
             "alert_email": forms.EmailInput(attrs={"placeholder": "you@business.com", "autocomplete": "email"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not settings.EMAIL_READY:
+            # The server can't send email yet, so don't let people turn on alerts they'd never get.
+            self.fields["alerts_on"].disabled = True
+            self.fields["alert_email"].disabled = True
 
     def clean_zip_code(self):
         zip_code = self.cleaned_data["zip_code"].strip()

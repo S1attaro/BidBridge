@@ -1,4 +1,5 @@
 import re
+from functools import cached_property
 
 from django.db import models
 from django.urls import reverse
@@ -115,7 +116,9 @@ class Contract(models.Model):
 
     @property
     def place(self):
-        return ", ".join(p for p in [codes.nice_case(self.place_city), self.place_state] if p)
+        # Some postings put a ZIP code in the city field ("53470, VA"). Leave those out.
+        city = "" if self.place_city.strip().isdigit() else codes.nice_case(self.place_city)
+        return ", ".join(p for p in [city, self.place_state] if p)
 
     @property
     def days_left(self):
@@ -135,6 +138,28 @@ class Contract(models.Model):
         if hours < 1:
             return ("<1", "hr")
         return (hours, "hr" if hours == 1 else "hrs")
+
+    @property
+    def stage(self):
+        """Whether the agency is taking bids yet, with the words to use. See bidding.py."""
+        from .bidding import stage
+        return stage(self)
+
+    @cached_property
+    def job_size(self):
+        from .bidding import job_size
+        return job_size(self.description_text)
+
+    @cached_property
+    def basic_summary(self):
+        """The basic summary, made fresh from today's facts, so an old saved one can't be out of date."""
+        from summaries.ai import simple_summary
+        return simple_summary(self)
+
+    @cached_property
+    def checklist(self):
+        from .bidding import checklist
+        return checklist(self)
 
     @property
     def due_soon(self):

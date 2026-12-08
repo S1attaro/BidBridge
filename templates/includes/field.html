@@ -6,5 +6,5 @@
     <div class="control">{{ field }}</div>
   {% endif %}
   {% for e in field.errors %}<div class="error-text" role="alert">{{ e }}</div>{% endfor %}
-  {% if field.help_text %}<div class="muted small hint">{{ field.help_text|safe }}</div>{% endif %}
+  {% if field.help_text %}<div class="muted small hint" id="{{ field.id_for_label }}_helptext">{{ field.help_text|safe }}</div>{% endif %}
 </div>

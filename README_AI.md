@@ -346,10 +346,10 @@ One server (2 vCPUs, 4 GB), SQLite, 2 gunicorn workers behind nginx, and 3 user 
 - **"Stop these emails"** asks before turning alerts off, so email link scanners can't do it by accident.
 - The page can't be shown inside another site's frame (clickjacking header).
 - **The server doesn't show its nginx version** to visitors (`server_tokens off`).
+- **HSTS is set to 1 year,** so browsers always use HTTPS for this site.
 
 ### Still open
 
-- **HSTS is set to 1 hour.** Raise it to 1 year once HTTPS has run with no problems.
 - **No automatic database backup.** I download it by hand for now. PostgreSQL would fix this (section 5).
 - **Password reset doesn't work yet,** since the server can't send email.
 - **Normal page views aren't limited.** A flood of page loads could still slow the site. Fix: an nginx

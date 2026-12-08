@@ -27,6 +27,7 @@ CSV_COLUMNS = {
     "city": ["popcity"],
     "state": ["popstate"],
     "zip": ["popzip"],
+    "country": ["popcountry"],
     "active": ["active"],
     "award": ["award"],
     "link": ["link", "uilink"],
@@ -133,11 +134,26 @@ def row_from_api(item):
         "city": ((place.get("city") or {}).get("name")) or "",
         "state": ((place.get("state") or {}).get("code")) or "",
         "zip": place.get("zip") or "",
+        "country": ((place.get("country") or {}).get("code")) or "",
         "active": item.get("active") or "",
         "award": award.get("amount") or "",
         "link": item.get("uiLink") or "",
         "description": item.get("description") or "",
     }
+
+
+# The U.S. and its territories. A job in any other country gets no state.
+US_COUNTRIES = {"", "USA", "US", "PRI", "GUM", "VIR", "ASM", "MNP", "UMI"}
+
+
+def in_us(row):
+    return (row.get("country") or "").strip().upper() in US_COUNTRIES
+
+
+def us_state(row):
+    """The job's state code. SAM.gov sometimes lists one for a job in another country,
+    like "Casablanca, MA" (Morocco, not Massachusetts). Those get none."""
+    return row["state"].strip().upper()[:2] if in_us(row) else ""
 
 
 def keep_row(row, states=None, all_types=False):
@@ -148,7 +164,7 @@ def keep_row(row, states=None, all_types=False):
         return False
     if not all_types and row["notice_type"] not in codes.NOTICE_TYPES:
         return False
-    if states and row["state"].upper()[:2] not in states:
+    if states and us_state(row) not in states:
         return False
     due = parse_date(row["due"])
     return due is not None and due > timezone.now()
@@ -172,7 +188,8 @@ class AgencyCache:
 def build_contract(row, agencies):
     description = row["description"]
     link = f"https://sam.gov/opp/{row['notice_id']}/view"
-    point = geo.locate(row["zip"], row["city"], row["state"])
+    state = us_state(row)
+    point = geo.locate(row["zip"], row["city"], state) if in_us(row) else None
     return Contract(
         notice_id=row["notice_id"][:64],
         title=row["title"][:500],
@@ -185,7 +202,7 @@ def build_contract(row, agencies):
         posted_date=parse_date(row["posted"]),
         due_date=parse_date(row["due"]),
         place_city=row["city"][:100],
-        place_state=row["state"].upper()[:2],
+        place_state=state,
         place_zip=row["zip"][:5],
         lat=point[0] if point else None,
         lon=point[1] if point else None,

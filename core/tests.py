@@ -104,4 +104,76 @@ class LimitTests(TestCase):
         with patch("summaries.views.DAILY_SITE_LIMIT", 0), patch.object(ai.clients, "post_json") as fake:
             response = self.client.post(reverse("summaries:make", args=["r1"]))
         fake.assert_not_called()
-        self.assertContains(response, "Basic summary")
+        self.assertContains(response, "ai-tag plain\">Basic<")
+
+
+class LimitWindowTests(TestCase):
+    """The limit window starts at the first use and does not move."""
+
+    def test_slow_steady_use_is_not_locked_out(self):
+        from django.core.cache import cache
+        from core.limits import used_up
+        cache.clear()
+        now = [1000.0]
+        with patch("core.limits.time.time", lambda: now[0]):
+            # 60 a minute, but only one every 50 seconds, for over an hour.
+            for _ in range(80):
+                self.assertFalse(used_up("api-test", 60, 60))
+                now[0] += 50
+
+    def test_fast_use_is_still_blocked(self):
+        from django.core.cache import cache
+        from core.limits import used_up
+        cache.clear()
+        for _ in range(3):
+            self.assertFalse(used_up("fast-test", 3, 60))
+        self.assertTrue(used_up("fast-test", 3, 60))
+
+    def test_old_count_in_cache_does_not_break(self):
+        from django.core.cache import cache
+        from core.limits import used_up
+        cache.set("old-test", 5, 60)
+        self.assertFalse(used_up("old-test", 3, 60))
+
+
+class FooterTests(TestCase):
+    def test_footer_says_not_affiliated(self):
+        self.assertContains(self.client.get(reverse("core:about")), "Not affiliated with the U.S. government or The Bid Bridge.")
+
+
+class PasswordResetTests(TestCase):
+    def test_reset_is_off_until_email_works(self):
+        self.assertEqual(self.client.get("/accounts/password_reset/").status_code, 404)
+
+
+class PhotoTests(TestCase):
+    def test_home_shows_trade_cards_with_counts(self):
+        from contracts.tests.helpers import make_contract
+        make_contract("r1", naics="238160")
+        response = self.client.get(reverse("core:home"))
+        self.assertContains(response, "Browse by type of work")
+        self.assertContains(response, 'href="?trade=roofing#listings"')
+        self.assertContains(response, "1 open job<")
+
+    def test_every_photo_has_alt_text(self):
+        import re
+        html = self.client.get(reverse("core:home")).content.decode() + self.client.get(reverse("core:about")).content.decode()
+        for tag in re.findall(r"<img [^>]+>", html):
+            self.assertRegex(tag, r'alt="[^"]{10,}"')
+
+
+class PolishTests(TestCase):
+    def test_share_card_tags(self):
+        html = self.client.get(reverse("core:home")).content.decode()
+        self.assertIn('property="og:image" content="http://testserver/static/img/share.jpg"', html)
+        self.assertIn('name="twitter:card" content="summary_large_image"', html)
+
+    def test_job_page_shares_its_own_title(self):
+        from contracts.tests.helpers import make_contract
+        make_contract("r1", "Roof repair at Peoria")
+        html = self.client.get(reverse("contracts:detail", args=["r1"])).content.decode()
+        self.assertIn('property="og:title" content="Roof repair at Peoria"', html)
+
+    def test_404_offers_a_way_forward(self):
+        response = self.client.get("/contracts/no-such-job/")
+        self.assertContains(response, "See open jobs", status_code=404)

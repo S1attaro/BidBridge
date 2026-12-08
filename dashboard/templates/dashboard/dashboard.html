@@ -30,7 +30,7 @@
     <div class="stat"><span>Open jobs</span><b>{{ open_count|intcomma }}</b></div>
     <div class="stat"><span>Closing this week</span><b>{{ this_week|intcomma }}</b></div>
     <div class="stat"><span>For small businesses</span><b>{{ small_biz|intcomma }}</b></div>
-    <div class="stat"><span>Bid clicks this week</span><b>{{ clicks_week|intcomma }}</b><small>All jobs</small></div>
+    <div class="stat"><span>Bid clicks this week</span><b>{{ clicks_week|intcomma }}</b>{% if params %}<small>Every job, not just the ones picked</small>{% endif %}</div>
   </div>
 
   <div class="charts">

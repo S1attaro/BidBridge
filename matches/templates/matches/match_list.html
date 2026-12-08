@@ -5,7 +5,8 @@
   <div class="page-head">
     <div>
       <h1>Jobs that fit you</h1>
-      <p>{{ profile.trade_names|join:", " }} in {{ profile.state_names|join:", " }}. <a href="{% url 'matches:profile' %}">Change</a></p>
+      <ul class="fit-tags">{% for t in profile.trade_names %}<li>{{ t }}</li>{% endfor %}</ul>
+      <p>In {{ profile.state_names|join:", " }}. <a href="{% url 'matches:profile' %}">Change</a></p>
     </div>
     <form method="post" action="{% url 'matches:refresh' %}">{% csrf_token %}<button class="btn">Check for new jobs</button></form>
   </div>

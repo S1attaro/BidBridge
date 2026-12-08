@@ -90,7 +90,8 @@ For real emails, use a Gmail app password with `EMAIL_HOST=smtp.gmail.com`.
 - **"Place not listed".** SAM.gov leaves the place blank on many jobs, mostly remote services and research.
 - **Odd titles like "NGC".** The original SAM.gov title is just that.
 - **Foreign jobs with a US state code.** A few overseas jobs have a country code in the state field, so
-  "Casablanca, MA" (Morocco) looks like Massachusetts. Not fixed yet.
+  "Casablanca, MA" (Morocco) looked like Massachusetts. Fixed: the importer now reads the country,
+  and jobs outside the U.S. get no state, so they stay off the map.
 - **Titles ending in a solicitation number.** That's how look-alike jobs are told apart.
 
 ## Still to do

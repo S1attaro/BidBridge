@@ -110,6 +110,12 @@ class PageTests(TestCase):
         self.assertEqual(response["Content-Type"], "text/calendar")
         self.assertIn("SUMMARY:Bid due: Roof repair at Peoria", response.content.decode())
 
+    def test_calendar_stamp_is_today_not_due_date(self):
+        text = self.client.get(reverse("contracts:calendar", args=["r1"])).content.decode()
+        stamp = [line for line in text.split("\r\n") if line.startswith("DTSTAMP:")][0]
+        start = [line for line in text.split("\r\n") if line.startswith("DTSTART:")][0]
+        self.assertNotEqual(stamp[8:], start[8:])
+
     def test_filters_are_kept_on_the_page(self):
         response = self.client.get(reverse("contracts:list"), {"trade": "roofing", "state": "IL"})
         self.assertContains(response, '<option value="roofing" selected>')
@@ -205,3 +211,18 @@ class FastSearchTests(TestCase):
         self.client.get(reverse("contracts:list"), {"trade": "roofing", "page": "1"})
         response = self.client.get(reverse("core:about"))
         self.assertContains(response, 'href="/contracts/?trade=roofing"')
+
+
+class SmallFixTests(TestCase):
+    def test_zip_in_city_field_is_left_out(self):
+        self.assertEqual(make_contract("z1", city="53470", state="VA").place, "VA")
+        self.assertEqual(make_contract("z2", city="NORFOLK", state="VA").place, "Norfolk, VA")
+
+    def test_closes_today_button_has_a_dot(self):
+        html = self.client.get(reverse("contracts:list")).content.decode()
+        button = html.split('data-due="today"')[1].split("</button>")[0]
+        self.assertIn("<i style=", button)
+
+    def test_distance_asks_visitors_to_log_in(self):
+        make_contract("d1")
+        self.assertContains(self.client.get(reverse("contracts:detail", args=["d1"])), "Log in to see")

@@ -9,6 +9,7 @@
 4. A one-sentence reason built from the rules above.
 """
 
+from django.db import transaction
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -90,24 +91,15 @@ def trade_match(profile, contract):
 
 
 def build_reason(profile, contract, same_trade, shared_words, looks_like=None):
-    trade = (contract.trade_name or "").lower()
-    state = codes.STATE_NAMES.get(contract.place_state, contract.place_state)
-    where = contract.place if contract.place_city else state
+    """Why a job outside the user's trades showed up. Empty for their own trade: the row says it already,
+    along with the place, days left, stage, and whether they can bid."""
     if same_trade:
-        sentence = f"Your kind of work in {where}."
-    elif shared_words:
-        sentence = f"Needs {' and '.join(shared_words)}, in {where}."
-    elif looks_like:
-        sentence = f"Looks like {codes.TRADES[looks_like][0].lower()} work, in {where}."
-    else:
-        sentence = f"May fit your work, in {where}."
-
-    who = codes.set_aside_who(contract.set_aside)
-    if who:
-        sentence += f" Only for {who}."
-    elif contract.days_left is not None and contract.days_left >= 7:
-        sentence += f" {contract.days_left} days to bid."
-    return sentence[:400]
+        return ""
+    if shared_words:
+        return f"Needs {' and '.join(shared_words)}."
+    if looks_like:
+        return f"Looks like {codes.TRADES[looks_like][0].lower()} work."
+    return "May fit your work."
 
 
 def score_contracts(profile, use_minilm=True):
@@ -142,9 +134,11 @@ def score_contracts(profile, use_minilm=True):
 def refresh_matches(profile):
     """Recompute and save the profile's matches. Returns how many were found."""
     results = score_contracts(profile)
-    Match.objects.filter(profile=profile).delete()
-    Match.objects.bulk_create([
-        Match(profile=profile, contract=c, score=score, similarity=sim, reason=reason, method=method)
-        for score, sim, c, reason, method in results
-    ])
+    # Delete and add in one step, so two refreshes at once can't trip over each other.
+    with transaction.atomic():
+        Match.objects.filter(profile=profile).delete()
+        Match.objects.bulk_create([
+            Match(profile=profile, contract=c, score=score, similarity=sim, reason=reason, method=method)
+            for score, sim, c, reason, method in results
+        ])
     return len(results)

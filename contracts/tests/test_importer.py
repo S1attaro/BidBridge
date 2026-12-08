@@ -136,3 +136,29 @@ class ImportCommandTests(TestCase):
         out = run_import(self.csv_file(), "--show-header")
         self.assertIn("ResponseDeadLine  -> due", out)
         self.assertEqual(Contract.objects.count(), 0)
+
+
+class CountryTests(TestCase):
+    """SAM.gov sometimes gives a U.S. state code to a job in another country."""
+
+    def test_foreign_job_gets_no_state(self):
+        row = {"state": "MA", "country": "MAR"}
+        self.assertEqual(importer.us_state(row), "")
+
+    def test_us_and_territory_jobs_keep_state(self):
+        self.assertEqual(importer.us_state({"state": "ma", "country": "USA"}), "MA")
+        self.assertEqual(importer.us_state({"state": "PR", "country": "PRI"}), "PR")
+        self.assertEqual(importer.us_state({"state": "IL", "country": ""}), "IL")
+
+    def test_foreign_job_not_on_the_map(self):
+        rows = sample_rows()
+        rows[0][20], rows[0][21], rows[0][23] = "Casablanca", "MA", "MAR"
+        run_import(write_csv(rows))
+        job = Contract.objects.get(notice_id="n1")
+        self.assertEqual(job.place_state, "")
+        self.assertIsNone(job.lat)
+        self.assertEqual(Contract.objects.get(notice_id="n2").place_state, "IL")
+
+    def test_api_row_has_country(self):
+        item = {"noticeId": "abc", "placeOfPerformance": {"state": {"code": "MA"}, "country": {"code": "MAR"}}}
+        self.assertEqual(importer.row_from_api(item)["country"], "MAR")

@@ -19,7 +19,6 @@
         {% for opt in form.trades %}
           <label class="tile" for="{{ opt.id_for_label }}">
             {{ opt.tag }}
-            <span class="tile-icon" aria-hidden="true">{{ opt.data.value|trade_icon }}</span>
             <span>{{ opt.choice_label }}</span>
           </label>
         {% endfor %}
@@ -52,24 +51,27 @@
       <div class="tiles tiles-wide">
         <label class="tile" for="{{ form.is_small.id_for_label }}">
           {{ form.is_small }}
-          <span class="tile-icon" aria-hidden="true">&#127970;</span>
-          <span>{{ form.is_small.label }}<small>Fewer than about 100 workers</small></span>
+          <span>{{ form.is_small.label }}<small>Under SBA limits. For most trades, under $19 million a year in sales.</small></span>
         </label>
         {% for opt in form.set_asides %}
           <label class="tile" for="{{ opt.id_for_label }}">
             {{ opt.tag }}
-            <span class="tile-icon" aria-hidden="true">{{ opt.data.value|set_aside_icon }}</span>
             <span>{{ opt.choice_label }}<small>Only if certified</small></span>
           </label>
         {% endfor %}
       </div>
       {% include "includes/field.html" with field=form.business_name %}
       <div class="alert-box">
+        {% if form.alerts_on.field.disabled %}
+        <div class="tile is-off">
+          <span>{{ form.alerts_on.label }}<small>Coming soon. For now, check My matches for new jobs.</small></span>
+        </div>
+        {% else %}
         <label class="tile" for="{{ form.alerts_on.id_for_label }}">
           {{ form.alerts_on }}
-          <span class="tile-icon" aria-hidden="true">&#128235;</span>
           <span>{{ form.alerts_on.label }}<small>One email when new jobs come in. Stop any time.</small></span>
         </label>
+        {% endif %}
         <div class="alert-email"{% if not form.alerts_on.value %} hidden{% endif %}>
           {% include "includes/field.html" with field=form.alert_email %}
         </div>
@@ -87,6 +89,7 @@
 (function () {
   var alertsOn = document.getElementById("{{ form.alerts_on.id_for_label }}");
   var alertEmail = document.querySelector(".alert-email");
+  if (!alertsOn) return;
   alertsOn.addEventListener("change", function () {
     alertEmail.hidden = !alertsOn.checked;
     if (alertsOn.checked) alertEmail.querySelector("input").focus();

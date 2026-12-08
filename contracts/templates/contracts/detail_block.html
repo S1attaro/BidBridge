@@ -7,20 +7,29 @@
   <div class="p-body">
     {% if in_panel %}<h3>{{ contract.display_title }}{% if contract.is_demo %}<span class="demo">Demo</span>{% endif %}</h3>
     {% else %}<h1 class="d-title">{{ contract.display_title }}{% if contract.is_demo %}<span class="demo">Demo</span>{% endif %}</h1>{% endif %}
-    {% if contract.display_title != contract.title %}<p class="full-title"><span>Full title</span>{{ contract.title }}</p>{% endif %}
     <div class="p-sub">{% if contract.trade_name %}<b>{{ contract.trade_name }}</b> for {% endif %}{{ contract.agency.short_name|default:"Agency not listed" }} in {{ contract.place|default:"a place not listed" }}</div>
 
-    <div class="facts">
-      <div><label>Due</label><b>{{ contract.due_date|date:"M j" }}</b></div>
-      <div><label>Distance</label><b>{% if miles is not None %}{{ miles }} mi{% elif user.is_authenticated %}<a href="{% url 'matches:profile' %}">Add ZIP</a>{% else %}-{% endif %}</b></div>
-      <div><label>Who can bid</label><b>{% if can_bid is True %}<span style="color:var(--ok)">You can bid</span>{% elif can_bid is False %}{{ contract.set_aside_name }} only{% else %}{{ contract.set_aside_name }}{% endif %}</b></div>
+    {% if contract.stage.banner %}<div class="stage-note stage-{{ contract.stage.key }}">{% icon "clock" %}<div><b>{{ contract.stage.tag }}.</b> {{ contract.stage.banner }}</div></div>{% endif %}
+
+    <div class="facts{% if contract.job_size %} facts-4{% endif %}">
+      <div><label>{% icon "calendar" %}{{ contract.stage.due_label }}</label><b>{{ contract.due_date|date:"M j" }}</b></div>
+      {% if contract.job_size %}<div><label>{% icon "banknote" %}Job size</label><b>{{ contract.job_size }}</b></div>{% endif %}
+      <div><label>{% icon "map-pin" %}Distance</label><b>{% if miles is not None %}{{ miles }} mi{% elif user.is_authenticated %}<a href="{% url 'matches:profile' %}">Add your ZIP</a>{% else %}<a href="{% url 'login' %}?next={{ contract.get_absolute_url|urlencode }}">Log in to see</a>{% endif %}</b></div>
+      <div><label>{% icon "users" %}Who can bid</label><b>{% if can_bid is True and contract.stage.key == "open" %}<span style="color:var(--ok)">You can bid</span>{% elif can_bid is False %}{{ contract.set_aside_name }} only{% else %}{{ contract.set_aside_name }}{% endif %}</b></div>
     </div>
 
     {% include "summaries/summary_box.html" with summary=contract.summary %}
 
+    {% if contract.checklist %}
+    <h4>{% if contract.stage.key == "open" %}Before you bid{% else %}Good to know{% endif %}</h4>
+    <ul class="checklist">
+      {% for i in contract.checklist %}<li>{% icon i.icon %}<b>{{ i.title }}</b><span>{{ i.note }}</span></li>{% endfor %}
+    </ul>
+    {% endif %}
+
     <h4>Key dates</h4>
     <div class="dates">
-      <div class="date"><span>Bids due</span><div>{{ contract.due_date|date:"M j, g:i A T" }}<a href="{% url 'contracts:calendar' contract.notice_id %}">Add to calendar</a></div></div>
+      <div class="date"><span>{{ contract.stage.due_label }}</span><div>{{ contract.due_date|date:"M j, g:i A T" }}<a href="{% url 'contracts:calendar' contract.notice_id %}">Add to calendar</a></div></div>
       {% for d in contract.summary.key_dates %}<div class="date"><span>{{ d.what }}</span><div>{{ d.when }}</div></div>{% endfor %}
     </div>
 
@@ -29,6 +38,7 @@
       {% if contract.description_text %}<div class="posting">{{ contract.description_text|striptags|linebreaksbr }}</div>
       {% elif contract.bid_url %}<p class="small muted">We don't have the full text. <a href="{{ contract.bid_url }}" target="_blank" rel="noopener">Read it on SAM.gov</a>.</p>{% endif %}
       <dl class="terms">
+        {% if contract.display_title != contract.title %}<dt>Full title</dt><dd>{{ contract.title }}</dd>{% endif %}
         <dt>Stage</dt><dd>{{ contract.notice_type_name|default:"Not listed" }}</dd>
         <dt>Type of work</dt><dd>{{ contract.trade_name|default:"Other" }} (code {{ contract.naics_code|default:"none" }})</dd>
         <dt>Job number</dt><dd>{{ contract.solicitation_number|default:contract.notice_id }}</dd>
@@ -39,7 +49,7 @@
   </div>
   <div class="p-foot">
     {% if contract.bid_url %}
-      <a class="btn primary grow" href="{{ contract.bid_url }}" target="_blank" rel="noopener" data-track="bid" data-notice="{{ contract.notice_id }}">Bid on SAM.gov <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h6v6M11 3L3.5 10.5" stroke-linecap="round"/></svg></a>
+      <a class="btn primary grow" href="{{ contract.bid_url }}" target="_blank" rel="noopener" data-track="bid" data-notice="{{ contract.notice_id }}">{{ contract.stage.button }} <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h6v6M11 3L3.5 10.5" stroke-linecap="round"/></svg></a>
     {% else %}
       <span class="btn off grow" title="Demo jobs are made up, so they have no SAM.gov page.">Demo job, no SAM.gov page</span>
     {% endif %}
@@ -52,5 +62,5 @@
       <a class="btn" href="{% url 'login' %}?next={{ contract.get_absolute_url }}">Save</a>
     {% endif %}
   </div>
-  {% if contract.bid_url %}<p class="p-note">Opens the official posting. You send your bid on SAM.gov.</p>{% else %}<p class="p-note">Demo jobs are made up for testing.</p>{% endif %}
+  {% if contract.bid_url %}<p class="p-note">{{ contract.stage.note }}</p>{% else %}<p class="p-note">Demo jobs are made up for testing.</p>{% endif %}
 </div>

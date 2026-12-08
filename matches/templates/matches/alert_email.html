@@ -3,8 +3,8 @@
   {% for c in jobs %}
   <div style="border:1px solid #e6e7ea;border-radius:12px;padding:14px 16px;margin:0 0 10px">
     <div style="font-weight:600">{{ c.display_title }}</div>
-    <div style="color:#6b6f78;font-size:14px">{{ c.place|default:"Place not listed" }} &nbsp;|&nbsp; <span style="{{ c.days_left|urgency_chip }};padding:1px 8px;border-radius:99px">{{ c.days_left|days_text }}</span></div>
-    <div style="color:#1f7a47;font-size:14px;margin-top:4px">{{ c.reason }}</div>
+    <div style="color:#6b6f78;font-size:14px">{{ c.place|default:"Place not listed" }} &nbsp;|&nbsp; <span style="{{ c.days_left|urgency_chip }};padding:1px 8px;border-radius:99px">{{ c.days_left|days_text }}</span>{% if c.stage.tag %} &nbsp;|&nbsp; <span style="color:#8a5300">{{ c.stage.tag }}</span>{% endif %}</div>
+    {% if c.reason %}<div style="color:#1f7a47;font-size:14px;margin-top:4px">{{ c.reason }}</div>{% endif %}
     {% if c.bid_url %}<a href="{{ c.bid_url }}" style="display:inline-block;margin-top:10px;background:#16181d;color:#fff;text-decoration:none;padding:8px 14px;border-radius:9px;font-size:14px;font-weight:600">See it on SAM.gov</a>
     {% else %}<a href="{{ site }}{{ c.get_absolute_url }}" style="display:inline-block;margin-top:10px;color:#2f5bea;font-size:14px">View on BidBridge</a>{% endif %}
   </div>

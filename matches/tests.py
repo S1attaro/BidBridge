@@ -1,5 +1,5 @@
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from contracts.tests.helpers import make_contract
@@ -50,7 +50,7 @@ class MatchingTests(TestCase):
 
     def test_reason_sentence(self):
         reason = dict((c.notice_id, r) for _, _, c, r, _ in score_contracts(self.profile))["r1"]
-        self.assertEqual(reason, "Your kind of work in Peoria, IL. Only for small businesses.")
+        self.assertEqual(reason, "")
 
     def test_refresh_replaces_matches(self):
         refresh_matches(self.profile)
@@ -103,7 +103,7 @@ class ProfileViewTests(TestCase):
 
     def test_matches_page_shows_reason(self):
         self.post_profile()
-        self.assertContains(self.client.get(reverse("matches:list")), "Your kind of work in Peoria, IL.")
+        self.assertContains(self.client.get(reverse("matches:list")), "You can bid")
 
     def test_must_log_in(self):
         self.client.logout()
@@ -172,11 +172,18 @@ class AlertTests(TestCase):
         self.profile.refresh_from_db()
         self.assertFalse(self.profile.alerts_on)
 
+    @override_settings(EMAIL_READY=True)
     def test_alerts_need_an_email(self):
         from .forms import ProfileForm
         form = ProfileForm({"trades": ["roofing"], "states": ["IL"], "alerts_on": "on", "alert_email": ""})
         self.assertFalse(form.is_valid())
         self.assertIn("alert_email", form.errors)
+
+    def test_alerts_stay_off_until_email_works(self):
+        from .forms import ProfileForm
+        form = ProfileForm({"trades": ["roofing"], "states": ["IL"], "alerts_on": "on", "alert_email": "r@example.com"})
+        self.assertTrue(form.is_valid())
+        self.assertFalse(form.cleaned_data["alerts_on"])
 
     def test_each_profile_gets_its_own_token(self):
         other = User.objects.create_user("b", password="tin-roof-2026")

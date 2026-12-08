@@ -1,9 +1,10 @@
 from datetime import timezone as dt_timezone
 
 from django.core.cache import cache
-from django.db.models import Count
+from django.db.models import Count, Max
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, ListView
 
@@ -15,6 +16,14 @@ from .models import BidClick, Contract
 
 # The due-date buttons above the list. The bands themselves are in filters.WHEN.
 DUE_CHOICES = [("", "All", None)] + [(key, label, color) for key, label, _, _, color in WHEN]
+# Photo cards under the map: (trade key, photo, what the photo shows).
+# Photos are U.S. government photos from Wikimedia Commons. Sources are in docs/THIRD_PARTY.md.
+TRADE_CARDS = [
+    ("building", "img/trade-building.jpg", "A carpenter sets a roof truss on a wood-frame building"),
+    ("roofing", "img/trade-roofing.jpg", "Two roofers lay clay tile on a roof"),
+    ("plumbing-hvac", "img/trade-hvac.jpg", "An outdoor air conditioning unit beside a building"),
+    ("concrete", "img/trade-concrete.jpg", "Four workers pour and level a concrete slab"),
+]
 # On the overview, each band shows only a few jobs so one band can't fill the page.
 PREVIEW = 5
 NOTES = {"today": "Under a day left. Most bids take longer than that to put together."}
@@ -119,9 +128,16 @@ class ContractListView(ListView):
         context["states"] = [{"code": c, "name": n, "count": counts.get(c, 0)} for c, n in codes.STATE_CHOICES]
         context["picked"] = [s.upper() for s in self.request.GET.getlist("state") if s.upper() in codes.STATES]
         context["trades"] = codes.TRADE_CHOICES
+        context["trade_cards"] = [
+            {"key": key, "name": codes.TRADES[key][0], "img": img, "alt": alt,
+             "count": filter_contracts({"trade": key}).count()}
+            for key, img, alt in TRADE_CARDS
+        ]
         context["due_choices"] = DUE_CHOICES
         # Count every open job, including ones with no state listed (they aren't on the map).
         context["total_open"] = open_contracts().count()
+        # When the job list last changed, so visitors can see the data is fresh.
+        context["last_update"] = Contract.objects.aggregate(last=Max("updated"))["last"]
         context["form"] = ContractFilterForm(self.request.GET or None)
         context["active_filters"] = active_filters(context["form"], self.request.GET)
         return context
@@ -170,13 +186,17 @@ def calendar_file(request, notice_id):
     if not contract.due_date:
         raise Http404
     due = contract.due_date.astimezone(dt_timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    title = f"Bid due: {contract.title}".replace(",", "\\,").replace(";", "\\;")[:150]
+    # DTSTAMP is when the file was made, not when the bid is due.
+    made = timezone.now().astimezone(dt_timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    what = {"open": "Bid due", "sources": "Reply due"}.get(contract.stage["key"], "Date listed")
+    title = " ".join(f"{what}: {contract.title}".split())[:150]
+    title = title.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;")
     link = request.build_absolute_uri(contract.get_absolute_url())
     lines = [
         "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//BidBridge//EN", "BEGIN:VEVENT",
-        f"UID:{contract.notice_id}@bidbridge", f"DTSTAMP:{due}", f"DTSTART:{due}", f"DTEND:{due}",
+        f"UID:{contract.notice_id}@bidbridge", f"DTSTAMP:{made}", f"DTSTART:{due}", f"DTEND:{due}",
         f"SUMMARY:{title}", f"DESCRIPTION:{link}", f"URL:{link}",
-        "BEGIN:VALARM", "TRIGGER:-P2D", "ACTION:DISPLAY", "DESCRIPTION:Bid due in 2 days", "END:VALARM",
+        "BEGIN:VALARM", "TRIGGER:-P2D", "ACTION:DISPLAY", f"DESCRIPTION:{what} in 2 days", "END:VALARM",
         "END:VEVENT", "END:VCALENDAR",
     ]
     response = HttpResponse("\r\n".join(lines), content_type="text/calendar")

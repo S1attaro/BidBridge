@@ -26,7 +26,8 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
-    SECURE_HSTS_SECONDS = 3600
+    # Browsers remember to use HTTPS for a year.
+    SECURE_HSTS_SECONDS = 365 * 24 * 60 * 60
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -130,6 +131,8 @@ EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = True
 EMAIL_TIMEOUT = 20
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "BidBridge <alerts@localhost>")
+# True once the server has a real email service. Until then, alerts and password reset stay off.
+EMAIL_READY = bool(EMAIL_HOST)
 EMAIL_BACKEND = (
     "django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST
     else "django.core.mail.backends.console.EmailBackend"

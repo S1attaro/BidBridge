@@ -1,4 +1,7 @@
+from unittest.mock import patch
+
 from django.contrib.auth.models import User
+from django.db import IntegrityError
 from django.test import TestCase
 from django.urls import reverse
 
@@ -84,3 +87,15 @@ class SavedTests(TestCase):
     def test_list_page_shows_filled_save_button(self):
         SavedContract.objects.create(user=self.user, contract=self.contract)
         self.assertContains(self.client.get(reverse("contracts:list")), 'aria-pressed="true"')
+
+    def test_double_click_save_does_not_crash(self):
+        # The second of two quick clicks finds the job already saved by the first.
+        url = reverse("saved:toggle", args=["r1"])
+        with patch("saved.views.SavedContract.objects.create", side_effect=IntegrityError):
+            response = self.client.post(url, HTTP_X_REQUESTED_WITH="fetch")
+        self.assertEqual(response.json(), {"saved": True})
+
+    def test_list_counts_each_status(self):
+        SavedContract.objects.create(user=self.user, contract=self.contract, status="sent")
+        SavedContract.objects.create(user=self.user, contract=make_contract("r2", "Gutters"))
+        self.assertContains(self.client.get(reverse("saved:list")), "1 thinking about it, 1 bid sent.")

@@ -4,7 +4,7 @@
 {% block content %}
 <div class="wrap page">
   <div class="page-head">
-    <div><h1>Saved jobs</h1><p>Soonest due first.</p></div>
+    <div><h1>Saved jobs</h1><p>{% if status_line %}{{ status_line|capfirst }}. {% endif %}Soonest due first.</p></div>
     <div class="key" aria-label="Color key: days left to bid"><b>Days left</b><span>Now</span><i></i><span>3 wks+</span></div>
   </div>
   <div class="list">
@@ -14,11 +14,12 @@
         <div class="days" style="{{ c.days_left|urgency_style }}">{% if c.days_left < 0 %}<b>&ndash;</b><small>closed</small>{% else %}<b>{{ c.time_left.0 }}</b><small>{{ c.time_left.1 }}</small>{% endif %}</div>
         <div>
           <a class="t stretch js-open" href="{{ c.get_absolute_url }}" data-panel="{{ c.get_absolute_url }}?panel=1" title="{{ c.title }}">{{ c.display_title }}</a>{% if c.is_demo %}<span class="demo">Demo</span>{% endif %}
-          <div class="m"><span class="status status-{{ s.status }}">{{ s.get_status_display }}</span><span>{{ c.place|default:"Place not listed" }}</span>{% if c.agency %}<span>{{ c.agency.short_name }}</span>{% endif %}</div>
+          <div class="m"><span class="status status-{{ s.status }}">{{ s.get_status_display }}</span>{% if c.stage.tag %}<span class="stage-tag">{{ c.stage.tag }}</span>{% endif %}<span>{{ c.place|default:"Place not listed" }}</span>{% if c.agency %}<span>{{ c.agency.short_name }}</span>{% endif %}</div>
           {% if s.note %}<div class="note">{{ s.note|linebreaksbr }}</div>{% endif %}
           <div class="row-links"><a href="{% url 'saved:edit' s.pk %}">Update status or notes</a><a href="{% url 'saved:delete' s.pk %}" style="color:var(--red)">Remove</a></div>
         </div>
-        {% if c.bid_url %}<a class="bid-sm" href="{{ c.bid_url }}" target="_blank" rel="noopener" data-track="bid" data-notice="{{ c.notice_id }}">Bid <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h6v6M11 3L3.5 10.5" stroke-linecap="round"/></svg></a>{% else %}<span class="bid-sm off">Demo</span>{% endif %}
+        <span class="due-on">{% if c.due_date %}{{ c.stage.due_short }} {{ c.due_date|date:"M j" }}{% endif %}</span>
+        {% if c.bid_url %}<a class="bid-sm" href="{{ c.bid_url }}" target="_blank" rel="noopener" data-track="bid" data-notice="{{ c.notice_id }}">{{ c.stage.short }} <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h6v6M11 3L3.5 10.5" stroke-linecap="round"/></svg></a>{% else %}<span class="bid-sm off">Demo</span>{% endif %}
         <span></span>
       </div>
       {% endwith %}

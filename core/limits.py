@@ -3,6 +3,7 @@
 Counts live in the database cache (settings.CACHES), so every gunicorn worker sees the same count.
 """
 
+import time
 from functools import wraps
 
 from django.core.cache import cache
@@ -17,11 +18,20 @@ def visitor_ip(request):
 
 
 def used_up(key, limit, seconds):
-    """Count one use of key. Returns True (and doesn't count it) if the limit was already reached."""
-    uses = cache.get(key, 0)
+    """Count one use of key. Returns True (and doesn't count it) if the limit was already reached.
+
+    The window starts at the first use and does not move. Each save keeps the same end time,
+    so a visitor who uses the site slowly all day is never locked out.
+    """
+    now = time.time()
+    saved = cache.get(key)
+    if isinstance(saved, tuple) and saved[1] > now:
+        uses, ends = saved
+    else:
+        uses, ends = 0, now + seconds
     if uses >= limit:
         return True
-    cache.set(key, uses + 1, seconds)
+    cache.set(key, (uses + 1, ends), max(1, int(ends - now) + 1))
     return False
 
 

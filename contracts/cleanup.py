@@ -117,6 +117,8 @@ def spell_out_demo(text):
 def short_title(title, max_len=MAX_LEN):
     original = _tidy(title or "")
     text = _tidy(PSC_PREFIX.sub("", (title or "").strip()))
+    # Agencies flag changes with stars, like "*****update Sow*****". Drop the flag and any stray stars.
+    text = re.sub(r"\*{2,}[^*]{0,30}\*{2,}", " ", text).replace("*", " ")
     text = re.sub(r"\bPSC\s+[A-Z0-9]{3,4}\b", "", text)
     text = CAPS_PARENS.sub("", text)
     text = ACRONYM_PARENS.sub("", text)

@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
@@ -44,7 +45,7 @@ def edit_profile(request):
         profile.user = request.user
         profile.save()
         found = refresh_matches(profile)
-        note = " We'll email you when new ones come in." if profile.alerts_on else ""
+        note = " We'll email you when new ones come in." if profile.alerts_on and settings.EMAIL_READY else ""
         messages.success(request, f"Profile saved. We found {found} jobs that fit you.{note}")
         return redirect("matches:list")
     return render(request, "matches/profile_form.html", {"form": form, "is_new": profile is None})

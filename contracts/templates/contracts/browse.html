@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% load static humanize bb %}
-{% block title %}Find government jobs you can win{% endblock %}
+{% block title %}Federal jobs you can win{% endblock %}
 {% block content %}
 <section class="intro wrap">
   <h1>Where do you want to work?</h1>
   <p>Click a state on the map, or pick from the list. Darker blue means more open jobs.</p>
+  <p class="fresh">{% icon "clock" %}{{ total_open|intcomma }} open jobs from SAM.gov{% if last_update %}, updated {{ last_update|date:"M j" }} at {{ last_update|date:"g:i A" }}{% endif %}</p>
 </section>
 
 <div class="pickarea wrap">
@@ -26,7 +27,20 @@
   </div>
 </div>
 <div class="scale">Fewer jobs <i></i> More jobs</div>
-<div class="hint"><a class="down" href="#listings">See all {{ total_open|intcomma }} jobs <svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></a></div>
+<div class="see-all"><a class="down" href="#listings">See all {{ total_open|intcomma }} jobs <svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></a></div>
+
+<section class="trades wrap" aria-labelledby="trades-title">
+  <h2 id="trades-title">Browse by type of work</h2>
+  <div class="trade-cards">
+    {% for t in trade_cards %}
+    <a class="trade-card" href="?trade={{ t.key }}#listings">
+      <img src="{% static t.img %}" alt="{{ t.alt }}" width="960" height="720" loading="lazy" decoding="async">
+      <b>{{ t.name }}</b>
+      <span>{{ t.count|intcomma }} open job{{ t.count|pluralize }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
 
 <section class="listings" id="listings">
   <div class="wrap">
@@ -44,7 +58,7 @@
       </select>
       <div class="when" role="group" aria-label="Due">
         {% for value, label, days in due_choices %}
-          <button type="button" data-due="{{ value }}" class="{% if when == value %}on{% endif %}" aria-pressed="{% if when == value %}true{% else %}false{% endif %}">{% if days %}<i style="background:{{ days|urgency_dot }}"></i>{% endif %}{{ label }}</button>
+          <button type="button" data-due="{{ value }}" class="{% if when == value %}on{% endif %}" aria-pressed="{% if when == value %}true{% else %}false{% endif %}">{% if days is not None %}<i style="background:{{ days|urgency_dot }}"></i>{% endif %}{{ label }}</button>
         {% endfor %}
       </div>
       <input type="hidden" name="q" value="{{ request.GET.q }}">
