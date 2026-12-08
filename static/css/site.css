@@ -42,7 +42,7 @@ h2 { font-size: 1.25rem; letter-spacing: -0.02em; font-weight: 650; margin: 0 0 
 .bar .wrap { height: 100%; display: flex; align-items: center; gap: 1.125rem; }
 .logo { display: flex; align-items: center; gap: 0.5625rem; font-weight: 650; font-size: 1rem; letter-spacing: -0.02em; color: var(--text); flex: none; }
 .logo:hover { text-decoration: none; }
-.logo svg { width: 1.5rem; height: 1.5rem; }
+.logo svg { width: 1.75rem; height: 1.75rem; }
 .search { flex: 1; max-width: 26.25rem; height: 2.25rem; display: flex; align-items: center; gap: 0.5rem; padding: 0 0.625rem 0 0.75rem; border: 1px solid var(--line); border-radius: 0.5625rem; background: var(--bg); transition: border-color .15s, box-shadow .15s, background .15s; margin: 0; }
 .search:focus-within { background: var(--panel); border-color: var(--blue); box-shadow: 0 0 0 0.1875rem var(--blue-soft); }
 .search svg { width: 0.9375rem; height: 0.9375rem; color: var(--faint); flex: none; }

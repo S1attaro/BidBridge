@@ -18,9 +18,9 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="BidBridge. Federal jobs you can win.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2317181c'/%3E%3Cpath d='M4.5 15.5c2-5 13-5 15 0' stroke='white' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3Cpath d='M4 15.5h16' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='6' fill='%231a4480'/%3E%3Cpath d='M14 7V39H34V29A10 10 0 0 0 14 29' stroke='%23f0443a' stroke-width='6.5' fill='none'/%3E%3C/svg%3E">
   <link rel="preload" href="{% static 'fonts/Geist-Variable.woff2' %}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=19">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20">
   {% block head %}{% endblock %}
 </head>
 <body data-page="{{ request.resolver_match.namespace }}:{{ request.resolver_match.url_name }}">
@@ -29,7 +29,7 @@
   <header class="bar">
     <div class="wrap">
       <a class="logo" href="{% url 'core:home' %}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#17181c"/><path d="M4.5 15.5c2-5 13-5 15 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M4 15.5h16M9 15.5v-3M12 15.5v-4M15 15.5v-3" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="6" fill="#1a4480"/><path d="M14 7V39H34V29A10 10 0 0 0 14 29" stroke="#f0443a" stroke-width="6.5" fill="none"/></svg>
         BidBridge</a>
       <form class="search" action="{% url 'contracts:list' %}" method="get" role="search">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5" stroke-linecap="round"/></svg>
@@ -68,7 +68,7 @@
     <div class="wrap">
       <div class="f-cols">
         <div class="f-brand">
-          <b class="f-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#17181c"/><path d="M4.5 15.5c2-5 13-5 15 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M4 15.5h16M9 15.5v-3M12 15.5v-4M15 15.5v-3" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>BidBridge</b>
+          <b class="f-logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="6" fill="#1a4480"/><path d="M14 7V39H34V29A10 10 0 0 0 14 29" stroke="#f0443a" stroke-width="6.5" fill="none"/></svg>BidBridge</b>
           <p>Federal jobs you can win.</p>
         </div>
         <nav aria-label="Find work">
