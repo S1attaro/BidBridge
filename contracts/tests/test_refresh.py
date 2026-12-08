@@ -76,3 +76,11 @@ class RefreshTests(TestCase):
             out = run_refresh()
         self.assertIn("Download failed", out)
         self.assertIn("last 30 days from the API", out)
+
+
+class BlankUrlTests(TestCase):
+    def test_blank_setting_uses_the_normal_file(self):
+        # setup.sh writes "SAM_EXTRACT_URL=" to .env. That must mean the default, not an empty address.
+        with patch.dict(os.environ, {"SAM_EXTRACT_URL": ""}):
+            parser = refresh_jobs.Command().create_parser("manage.py", "refresh_jobs")
+            self.assertEqual(parser.parse_args([]).url, refresh_jobs.EXTRACT_URL)

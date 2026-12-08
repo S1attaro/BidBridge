@@ -65,7 +65,8 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--force", action="store_true", help="Download even if the file is new")
         parser.add_argument("--no-download", action="store_true", help="Only use the API")
-        parser.add_argument("--url", default=os.getenv("SAM_EXTRACT_URL", EXTRACT_URL))
+        # A blank SAM_EXTRACT_URL in .env means the normal file, so "or" and not a getenv default.
+        parser.add_argument("--url", default=os.getenv("SAM_EXTRACT_URL") or EXTRACT_URL)
 
     def handle(self, *args, **opts):
         path = extract_path()
