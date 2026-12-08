@@ -27,7 +27,7 @@
   </div>
 </div>
 <div class="scale">Fewer jobs <i></i> More jobs</div>
-<div class="see-all"><a class="down" href="#listings">See all {{ total_open|intcomma }} jobs <svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></a></div>
+<div class="see-all"><a class="down" id="showJobs" href="#listings"><span>See all {{ total_open|intcomma }} jobs</span> <svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></a></div>
 
 <section class="trades wrap" aria-labelledby="trades-title">
   <h2 id="trades-title">Browse by type of work</h2>
@@ -84,5 +84,5 @@
 <script src="{% static 'js/d3-geo.min.js' %}"></script>
 <script>{% include "summaries/summary_script.js" %}</script>
 <script>window.BB_MAP_URL = "{% static 'data/us-states.json' %}"; window.BB_LIST_URL = "{% url 'contracts:list' %}";</script>
-<script src="{% static 'js/browse.js' %}?v=1"></script>
+<script src="{% static 'js/browse.js' %}?v=2"></script>
 {% endblock %}

@@ -58,8 +58,8 @@
         tip.classList.add("on");
       });
       p.addEventListener("mouseleave", function () { tip.classList.remove("on"); });
-      p.addEventListener("click", function () { toggle(code, true); });
-      p.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(code, true); } });
+      p.addEventListener("click", function () { toggle(code); });
+      p.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(code); } });
     });
     paint();
     drawDots();
@@ -86,6 +86,8 @@
   var opts = document.getElementById("opts");
   var find = document.getElementById("stateFind");
   var go = document.getElementById("goSt");
+  var showJobs = document.getElementById("showJobs");
+  var allText = showJobs.firstChild.textContent;
   var all = Array.prototype.slice.call(opts.querySelectorAll(".opt"));
   var active = 0;
 
@@ -125,36 +127,39 @@
     var total = picked.reduce(function (t, c) { return t + (counts[c] || 0); }, 0);
     go.disabled = !picked.length;
     go.textContent = picked.length ? "Show " + total.toLocaleString() + " jobs" : "Show jobs";
+    showJobs.classList.toggle("ready", picked.length > 0);
+    showJobs.firstChild.textContent = picked.length ? "Show " + total.toLocaleString() + " jobs" : allText;
   }
   function escape(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
 
-  opts.addEventListener("click", function (e) { var li = e.target.closest(".opt"); if (li) toggle(li.dataset.st, false); });
+  opts.addEventListener("click", function (e) { var li = e.target.closest(".opt"); if (li) toggle(li.dataset.st); });
   opts.addEventListener("mouseover", function (e) { var li = e.target.closest(".opt"); if (li) peek(li.dataset.st, true); });
   opts.addEventListener("mouseout", function (e) { var li = e.target.closest(".opt"); if (li) peek(li.dataset.st, false); });
-  document.getElementById("pickedChips").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) toggle(b.dataset.st, false); });
+  document.getElementById("pickedChips").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) toggle(b.dataset.st); });
   function peek(code, on) { var p = svg.querySelector('.state[data-st="' + code + '"]'); if (p) p.classList.toggle("peek", on); }
   find.addEventListener("input", function () { active = 0; drawList(); });
   find.addEventListener("keydown", function (e) {
     var items = opts.querySelectorAll(".opt");
     if (e.key === "ArrowDown") { e.preventDefault(); active = Math.min(active + 1, items.length - 1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); active = Math.max(active - 1, 0); }
-    else if (e.key === "Enter" && items[active]) { e.preventDefault(); toggle(items[active].dataset.st, false); find.value = ""; active = 0; }
+    else if (e.key === "Enter" && items[active]) { e.preventDefault(); toggle(items[active].dataset.st); find.value = ""; active = 0; }
     else return;
     drawList();
     var a = opts.querySelectorAll(".opt")[active];
     if (a) { a.classList.add("active"); a.scrollIntoView({ block: "nearest" }); }
   });
   go.addEventListener("click", function () { scrollToJobs(); });
+  showJobs.addEventListener("click", function (e) { e.preventDefault(); scrollToJobs(); });
   document.getElementById("clearSt").addEventListener("click", function () { picked = []; paint(); drawList(); load(); });
 
-  // From the map, a pick takes you down to the jobs. From the list you can pick several first.
-  function toggle(code, scroll) {
+  // Picking a state never moves the page. People often pick several and think first,
+  // so the jobs only come into view when they press "Show jobs".
+  function toggle(code) {
     var i = picked.indexOf(code);
     if (i > -1) picked.splice(i, 1); else picked.push(code);
     paint();
     drawList();
     load();
-    if (i === -1 && scroll) setTimeout(scrollToJobs, 380);
   }
   function scrollToJobs() { document.getElementById("listings").scrollIntoView({ behavior: "smooth" }); }
 
@@ -202,7 +207,7 @@
   }
   document.getElementById("chips").addEventListener("click", function (e) {
     var chip = e.target.closest(".chip-st");
-    if (chip) { toggle(chip.dataset.st, false); return; }
+    if (chip) { toggle(chip.dataset.st); return; }
     if (e.target.closest(".add-st")) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }
   });
 
